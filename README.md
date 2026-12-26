@@ -45,4 +45,4 @@ tools/       pemindai rahasia, pembuat paket Dashboard, penyiap demo
 
 ## Keamanan, lisensi, dan nama
 - Melaporkan kerentanan: [SECURITY.md](SECURITY.md) (jangan lewat isu publik).
-- Lisensi kode: lihat berkas `LICENSE`. Aturan penggunaan nama: [MEREK.md](MEREK.md).
+- Lisensi kode: [GNU General Public License v3.0 only (GPL-3.0-only)](LICENSE). Aturan penggunaan nama: [MEREK.md](MEREK.md).
