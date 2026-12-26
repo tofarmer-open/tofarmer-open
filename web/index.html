@@ -3,25 +3,400 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
-  <title>Komunitas</title>
+
+  <title>ToFarmer — Tumbuh Bersama</title>
+  <meta
+    name="description"
+    content="Celengan receh bersama. Belajar, bertani, mencatat, dan membangun usaha komunitas dengan terbuka."
+  >
+  <meta name="theme-color" content="#2f6f4e">
+
+  <meta property="og:title" content="ToFarmer — Celengan Receh & Paket Bulanan">
+  <meta
+    property="og:description"
+    content="Belajar dan membangun usaha bersama. Kalau ada hasil, ada kejutan paket nyata buat dapur."
+  >
+  <meta
+    property="og:image"
+    content="https://afpzddwuikvwsedzgsee.supabase.co/storage/v1/object/public/profile-posts/tofarmer-kecil.png"
+  >
+  <meta property="og:type" content="website">
+
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="
+      default-src 'none';
+      script-src 'self';
+      style-src 'self' https://fonts.googleapis.com;
+      font-src https://fonts.gstatic.com;
+      img-src 'self' https: data:;
+      connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*;
+      base-uri 'none';
+      form-action 'self'
+    "
+  >
+
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+  >
   <link rel="stylesheet" href="css/tema.css">
+  <link rel="icon" type="image/png" href="aset/favicon.png">
+  <link rel="apple-touch-icon" href="aset/apple-touch-icon.png">
+
   <script type="module" src="js/halaman-beranda.js"></script>
 </head>
+
 <body>
-  <div class="wadah">
-    <header class="situs">
-      <h1 id="nama-situs">Komunitas</h1>
-      <nav class="menu" aria-label="Menu utama">
+  <a class="sr beranda-lewati" href="#konten">
+    Lewati ke konten utama
+  </a>
+
+  <div class="container beranda-container">
+
+    <!-- HEADER -->
+    <header class="beranda-header">
+      <a class="brand" href="index.html" aria-label="ToFarmer, beranda">
+        <img
+          class="logo"
+          src="aset/logo.png"
+          alt="Logo ToFarmer"
+          width="44"
+          height="44"
+        >
+        <span id="nama-situs">ToFarmer</span>
+      </a>
+
+      <nav class="beranda-header-kanan" aria-label="Menu utama">
+        <a class="btn-ruang-dalam" href="index-utama.html">
+          🚪 Ruang Lengkap →
+        </a>
+
         <span id="menu"></span>
-        <button type="button" class="sekunder" id="tombol-tema">Tema</button>
+
+        <button
+          type="button"
+          class="sekunder tombol-tema"
+          id="tombol-tema"
+          aria-label="Ganti tema tampilan"
+        >
+          Tema
+        </button>
       </nav>
     </header>
-    <main>
-      <div id="pesan" aria-live="polite"></div>
-      <div id="daftar-aksi"></div>
-      <p><button type="button" id="muat-lagi" class="sekunder sembunyi">Muat lebih banyak</button></p>
+
+    <main id="konten">
+
+      <!-- HERO -->
+      <section class="hero" aria-labelledby="judul-utama">
+        <span class="hero-badge">📦 SANTAI, TUMBUH BARENG</span>
+
+        <h1 id="judul-utama">
+          Menanam, mencatat, atau sekadar berbagi cerita—semua bisa dimulai
+          dari hal kecil. Kita tumbuh dan membangun usaha bersama. Siapa tahu,
+          bulan ini ada kejutan paket untuk dapur.
+        </h1>
+
+        <p>
+          Tak perlu terbebani proses yang rumit. Kita belajar, bergerak, dan
+          mengelola modal bersama dengan hati-hati serta catatan yang terbuka.
+          Hasil bulanan tentu tidak dijamin. Namun, jika ada keuntungan, 1%
+          disisihkan untuk menghadirkan kejutan paket kebutuhan dapur melalui
+          kocokan bersama: minyak goreng, gula, kopi, teh, hingga beras.
+        </p>
+
+        <div class="cta-row hero-cta">
+          <a class="btn-primary" href="masuk.html">
+            🌱 Mulai Bergabung
+          </a>
+          <a class="btn-secondary" href="kirim.html">
+            ✍️ Bagikan Perjalanan
+          </a>
+        </div>
+
+        <p class="hero-note">
+          Bertumbuh tidak harus terburu-buru. Satu langkah kecil tetap berarti.
+        </p>
+      </section>
+
+      <!-- CELENGAN DAN TANGGA FASE -->
+      <section class="card celengan-card" aria-labelledby="judul-celengan">
+        <div class="section-title">
+          <span id="judul-celengan">🪙 Celengan dan perjalanan bersama</span>
+          <span class="section-note">Terbuka dan bertahap</span>
+        </div>
+
+        <div class="celengan-grid">
+          <div class="stat-box">
+            <span class="stat-label">Posisi Aset Sekarang</span>
+            <div class="stat-val gold" id="totalAsset">Belum tersedia</div>
+            <div class="stat-sub">
+              Ringkasan aset akan ditampilkan setelah layanan datanya tersedia.
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <span class="stat-label">Kocokan 1% Profit Bulanan</span>
+            <div class="stat-val" id="paketBulanIni">Menunggu laporan</div>
+            <div class="stat-sub">
+              Berdasarkan keuntungan yang benar-benar tercatat, bukan modal.
+            </div>
+          </div>
+        </div>
+
+        <!-- TANGGA FASE -->
+        <div class="fase-box">
+          <div class="fase-head">
+            <span>🪜 Tangga Menuju Kemandirian</span>
+            <span class="fase-status" id="statusFase">
+              Gambaran perjalanan
+            </span>
+          </div>
+
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Tahapan perjalanan ToFarmer"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="progress-fill" id="faseBar"></div>
+          </div>
+
+          <div class="fase-list" id="faseList">
+            <article class="fase-item">
+              <div class="fase-top">
+                <span>Fase 1 · Memulai</span>
+                <span>🌱</span>
+              </div>
+              <div>Belajar, mengenal, dan membangun kepercayaan.</div>
+              <span class="paket-tag">Langkah awal</span>
+            </article>
+
+            <article class="fase-item">
+              <div class="fase-top">
+                <span>Fase 2 · Bertumbuh</span>
+                <span>🌿</span>
+              </div>
+              <div>Mencatat kegiatan dan mengembangkan usaha.</div>
+              <span class="paket-tag">Proses bersama</span>
+            </article>
+
+            <article class="fase-item">
+              <div class="fase-top">
+                <span>Fase 3 · Berbagi</span>
+                <span>🤝</span>
+              </div>
+              <div>Berbagi pengetahuan, hasil, dan kesempatan.</div>
+              <span class="paket-tag">Manfaat bersama</span>
+            </article>
+
+            <article class="fase-item">
+              <div class="fase-top">
+                <span>Fase 4 · Mandiri</span>
+                <span>🌾</span>
+              </div>
+              <div>Memperkuat ekosistem dan keberlanjutan komunitas.</div>
+              <span class="paket-tag">Tujuan jangka panjang</span>
+            </article>
+          </div>
+
+          <div class="tangga-lanjut">
+            <b>Sensasi paket anti-pecah:</b>
+            Fokus pada barang yang aman dikirim ekspedisi seperti minyak
+            goreng, gula, kopi, teh, atau beras—tanpa telur agar tidak pecah
+            di perjalanan.
+          </div>
+        </div>
+
+        <!-- WARGA -->
+        <div class="warga-bar">
+          <div id="avatarStack" aria-label="Foto warga komunitas"></div>
+          <span id="wargaCount">Warga ikut bertumbuh bersama</span>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-row celengan-cta">
+          <a class="btn-primary" id="btnNabung" href="masuk.html">
+            🪙 Ikut Bergabung
+          </a>
+          <a class="btn-secondary" href="index-utama.html">
+            🌾 Lihat Obrolan Warga
+          </a>
+        </div>
+      </section>
+
+      <!-- TUJUAN DAN VISI -->
+      <section class="vision-grid" aria-label="Arah dan tujuan ToFarmer">
+        <article class="vision-card">
+          <div class="vision-icon" aria-hidden="true">⚙️</div>
+          <h2>Mesin Compounding</h2>
+          <p>
+            Pola pikir bertumbuh dan berkelanjutan bisa menjadi kompas
+            keuangan untuk menjalankan usaha apa pun. Sedikit demi sedikit,
+            proses yang sehat dapat membangun hasil jangka panjang.
+          </p>
+        </article>
+
+        <article class="vision-card">
+          <div class="vision-icon" aria-hidden="true">🌿</div>
+          <h2>Gaji Otomatis dan Kebebasan Berkarya</h2>
+          <p>
+            Tujuan akhirnya adalah membangun pengelolaan yang mampu menyokong
+            kebutuhan komunitas dan program ToFarmer, sekaligus membuka ruang
+            bagi warga untuk berkarya dengan lebih leluasa.
+          </p>
+        </article>
+      </section>
+
+      <!-- PERKAKAS -->
+      <section class="card tools-section" aria-labelledby="judul-perkakas">
+        <div class="section-title">
+          <span id="judul-perkakas">🧰 Perkakas Langsung Pakai</span>
+          <span class="section-note">Tinggal pakai, nggak pakai teori</span>
+        </div>
+
+        <div class="tools-grid">
+          <a class="tool-card" href="html/pranoto_mongso.html">
+            <div class="tool-icon" aria-hidden="true">🧭</div>
+            <div class="tool-name">Pranoto Mongso</div>
+            <div class="tool-desc">
+              Baca musim sebelum menanam.
+            </div>
+          </a>
+
+          <a class="tool-card" href="tube.html">
+            <div class="tool-icon tool-icon-tube" aria-hidden="true">
+              <svg
+                viewBox="0 0 32 32"
+                width="32"
+                height="32"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="28"
+                  height="28"
+                  rx="8"
+                  fill="#0d1e14"
+                  stroke="#22c55e"
+                  stroke-width="2.5"
+                />
+                <polygon points="12,10 23,16 12,22" fill="#fde047"/>
+              </svg>
+            </div>
+            <div class="tool-name">ToF Tube</div>
+            <div class="tool-desc">
+              Video pilihan yang ringan dan berguna.
+            </div>
+          </a>
+
+          <a class="tool-card" href="html/data-tani.html">
+            <div class="tool-icon" aria-hidden="true">🌱📈</div>
+            <div class="tool-name">Catat Hasil Tani</div>
+            <div class="tool-desc">
+              Catat jumlah tanaman, tanggal, hasil panen, harga per kilo,
+              dan pendapatan untuk memudahkan pembukuan.
+            </div>
+          </a>
+
+          <a class="tool-card" href="html/pasar_tofarmer.html">
+            <div class="tool-icon" aria-hidden="true">🛒</div>
+            <div class="tool-name">Pasar ToFarmer</div>
+            <div class="tool-desc">
+              Ruang untuk barang pilihan, belanja, dan jual hasil.
+            </div>
+          </a>
+
+          <a class="tool-card" href="desa-tof-isoteri.html">
+            <div class="tool-icon" aria-hidden="true">🏙️</div>
+            <div class="tool-name">Desa TOF</div>
+            <div class="tool-desc">
+              Melihat denyut nadi desa melalui pengalaman bermain.
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- RUANG WARGA / FEED PUBLIK -->
+      <section class="card ruang-warga" aria-labelledby="judul-ruang-warga">
+        <div class="section-title">
+          <span id="judul-ruang-warga">🌿 Cerita dan Kegiatan Warga</span>
+          <span class="section-note">Ruang berbagi bersama</span>
+        </div>
+
+        <p class="ruang-warga-intro">
+          Catatan kecil, pengalaman, dan kegiatan dari orang-orang yang
+          sedang bergerak dan belajar.
+        </p>
+
+        <div id="pesan" aria-live="polite"></div>
+        <div id="daftar-aksi" class="beranda-feed"></div>
+
+        <div class="feed-bawah">
+          <button
+            type="button"
+            id="muat-lagi"
+            class="sekunder sembunyi"
+          >
+            Muat lebih banyak
+          </button>
+        </div>
+      </section>
+
+      <!-- PINTU MASUK -->
+      <section class="footer-door">
+        <div class="footer-door-icon" aria-hidden="true">🧺</div>
+        <h2>Mulai dari yang ada, rawat yang tumbuh.</h2>
+        <p>
+          Tidak harus punya semuanya untuk mulai berkarya. Bawa pengalaman,
+          pertanyaan, atau gagasan sederhana. Ruang ini tumbuh karena ada
+          yang bersedia ikut merawatnya.
+        </p>
+
+        <div class="footer-links">
+          <a href="index-utama.html">🚪 Beranda Lengkap</a>
+          <a href="html/fitur-ilmu.html">🧭 Semua Fitur</a>
+          <a href="html/tentang.html">🤝 Tentang ToFarmer</a>
+        </div>
+      </section>
     </main>
+
+    <!-- FOOTER -->
+    <footer class="beranda-footer">
+      <a href="index.html" class="footer-brand">
+        <img src="aset/logo.png" alt="" width="28" height="28">
+        <span>ToFarmer</span>
+      </a>
+
+      <p>Belajar dari bumi. Bertumbuh bersama.</p>
+
+      <nav aria-label="Tautan tambahan">
+        <a href="index.html">Beranda</a>
+        <a href="masuk.html">Masuk atau daftar</a>
+        <a href="kirim.html">Kirim aksi</a>
+      </nav>
+
+      <small>Ruang tumbuh bersama komunitas.</small>
+    </footer>
   </div>
+
+  <!-- WHATSAPP -->
+  <a
+    href="https://wa.me/6285228028131?text=Halo%20Admin%20ToFarmer%20%F0%9F%8C%BF"
+    class="tof-wa-float"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Hubungi ToFarmer melalui WhatsApp"
+  >
+    <img
+      src="https://cdn-icons-png.flaticon.com/512/733/733585.png"
+      alt=""
+      width="30"
+      height="30"
+    >
+  </a>
 </body>
 </html>
