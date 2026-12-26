@@ -1,0 +1,67 @@
+
+name: Deploy ToFarmer Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Generate frontend config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+
+          const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+
+          if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+            throw new Error("GitHub Secrets Supabase belum lengkap.");
+          }
+
+          const config = {
+            supabaseUrl: SUPABASE_URL,
+            anonKey: SUPABASE_ANON_KEY,
+            fungsi: { vault: "vault", aksi: "aksi" },
+            namaKomunitas: "ToFarmer",
+            tema: "otomatis"
+          };
+
+          writeFileSync(
+            "web/config.js",
+            `export default ${JSON.stringify(config, null, 2)};\n`
+          );
+          NODE
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
