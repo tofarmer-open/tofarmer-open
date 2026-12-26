@@ -5,25 +5,54 @@ import { tampilPesan } from "./tampilan.js";
 const KUNCI_TEMA = "tofarmer.tema";
 const URUTAN = ["otomatis", "terang", "gelap"];
 
-export function terapkanTema(dok, pilihan) {
-  if (pilihan === "terang" || pilihan === "gelap") dok.documentElement.setAttribute("data-tema", pilihan);
-  else dok.documentElement.removeAttribute("data-tema");
+function temaBawaan(dok, cadangan = "terang") {
+  const dariHalaman = dok.documentElement?.getAttribute("data-tema-default");
+  return dariHalaman === "terang" || dariHalaman === "gelap"
+    ? dariHalaman
+    : (cadangan === "gelap" ? "gelap" : "terang");
 }
 
-export function pasangTema(dok, penyimpanan, bawaan = "otomatis") {
-  let sekarang = bawaan;
-  try { const s = penyimpanan?.getItem(KUNCI_TEMA); if (URUTAN.includes(s)) sekarang = s; } catch { /* abaikan */ }
-  if (!URUTAN.includes(sekarang)) sekarang = "otomatis";
-  terapkanTema(dok, sekarang);
+export function terapkanTema(dok, pilihan, bawaan = "terang") {
+  const efektif = pilihan === "terang" || pilihan === "gelap"
+    ? pilihan
+    : bawaan;
+  dok.documentElement.setAttribute("data-tema", efektif);
+  return efektif;
+}
+
+export function pasangTema(dok, penyimpanan, bawaan = "terang") {
+  const defaultHalaman = temaBawaan(dok, bawaan);
+  let sekarang = "otomatis";
+  try {
+    const tersimpan = penyimpanan?.getItem(KUNCI_TEMA);
+    if (URUTAN.includes(tersimpan)) sekarang = tersimpan;
+  } catch { /* penyimpanan mungkin diblokir */ }
+
   const tombol = dok.getElementById("tombol-tema");
+  const perbarui = () => {
+    const efektif = terapkanTema(dok, sekarang, defaultHalaman);
+    if (tombol) {
+      tombol.textContent = sekarang === "otomatis"
+        ? `Tema: bawaan halaman (${efektif})`
+        : `Tema: ${efektif}`;
+      tombol.setAttribute("aria-label", `Tema saat ini ${efektif}. Klik untuk mengganti tema.`);
+    }
+  };
+
+  perbarui();
   if (!tombol) return;
-  const label = () => { tombol.textContent = "Tema: " + sekarang; };
-  label();
+
   tombol.addEventListener("click", () => {
     sekarang = URUTAN[(URUTAN.indexOf(sekarang) + 1) % URUTAN.length];
-    terapkanTema(dok, sekarang);
     try { penyimpanan?.setItem(KUNCI_TEMA, sekarang); } catch { /* abaikan */ }
-    label();
+    perbarui();
+  });
+
+  // Sinkronkan perubahan preferensi dari tab/halaman lain.
+  dok.defaultView?.addEventListener("storage", (peristiwa) => {
+    if (peristiwa.key !== KUNCI_TEMA) return;
+    sekarang = URUTAN.includes(peristiwa.newValue) ? peristiwa.newValue : "otomatis";
+    perbarui();
   });
 }
 
