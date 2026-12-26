@@ -1,0 +1,8 @@
+{
+  "name": "tofarmer-tools",
+  "private": true,
+  "type": "module",
+  "description": "Alat pengembangan: pembuat paket Dashboard dan uji bundel.",
+  "scripts": { "bangun": "node bangun_dashboard.mjs", "uji-bundel": "node uji_bundel.mjs" },
+  "devDependencies": { "esbuild": "0.25.5" }
+}

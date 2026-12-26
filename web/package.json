@@ -1,0 +1,8 @@
+{
+  "name": "tofarmer-web",
+  "private": true,
+  "type": "module",
+  "description": "Klien web Core (tanpa build). Hanya uji yang memakai dependensi.",
+  "scripts": { "test": "node --test tests/web.test.mjs" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}

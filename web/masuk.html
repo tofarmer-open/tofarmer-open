@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <title>Masuk atau daftar</title>
+  <link rel="stylesheet" href="css/tema.css">
+  <script type="module" src="js/halaman-masuk.js"></script>
+</head>
+<body>
+  <div class="wadah">
+    <header class="situs">
+      <h1>Masuk atau daftar</h1>
+      <nav class="menu" aria-label="Menu"><a href="index.html">Beranda</a> <button type="button" class="sekunder" id="tombol-tema">Tema</button></nav>
+    </header>
+    <main>
+      <div id="pesan" aria-live="polite"></div>
+      <section class="kartu">
+        <h2>Masuk</h2>
+        <form id="form-login">
+          <label for="login-nama">Nama pengguna</label>
+          <input id="login-nama" name="username" autocomplete="username" required>
+          <label for="login-pin">PIN (6 digit)</label>
+          <input id="login-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required>
+          <div class="baris"><button type="submit">Masuk</button></div>
+        </form>
+      </section>
+      <section class="kartu">
+        <h2>Daftar</h2>
+        <form id="form-daftar">
+          <label for="daftar-nama">Nama pengguna</label>
+          <input id="daftar-nama" name="username" autocomplete="username" required>
+          <label for="daftar-pin">PIN (6 digit angka)</label>
+          <input id="daftar-pin" name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required>
+          <label for="daftar-pin2">Ulangi PIN</label>
+          <input id="daftar-pin2" name="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required>
+          <p class="meta">PIN disimpan sebagai hash; pengelola tidak dapat melihatnya. Jangan bagikan PIN ke siapa pun.</p>
+          <div class="baris"><button type="submit">Daftar</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

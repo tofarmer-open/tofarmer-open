@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <title>Kirim aksi</title>
+  <link rel="stylesheet" href="css/tema.css">
+  <script type="module" src="js/halaman-kirim.js"></script>
+</head>
+<body>
+  <div class="wadah">
+    <header class="situs">
+      <h1>Kirim aksi</h1>
+      <nav class="menu" aria-label="Menu"><a href="index.html">Beranda</a> <button type="button" class="sekunder" id="tombol-tema">Tema</button></nav>
+    </header>
+    <main>
+      <div id="pesan" aria-live="polite"></div>
+      <section class="kartu">
+        <form id="form-kirim">
+          <label for="pilar">Pilar</label>
+          <select id="pilar" name="pilar"></select>
+          <label for="judul">Judul</label>
+          <input id="judul" name="judul" maxlength="140" required>
+          <label for="deskripsi">Uraian proses (konteks, proses, hasil, refleksi)</label>
+          <textarea id="deskripsi" name="deskripsi" maxlength="5000"></textarea>
+          <label for="media">Alamat gambar (opsional, https://)</label>
+          <input id="media" name="media" type="url" maxlength="500">
+          <div class="baris"><button type="submit">Kirim</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

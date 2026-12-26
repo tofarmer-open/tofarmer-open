@@ -1,0 +1,26 @@
+name: Uji skema
+on:
+  push:
+  pull_request:
+jobs:
+  skema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: uji
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: uji
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 core/sql/tests/uji_skema.py
+      - run: python3 core/sql/tests/uji_skema.py
+        env:
+          UJI_SQL: semua

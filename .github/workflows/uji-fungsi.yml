@@ -1,0 +1,31 @@
+name: Uji fungsi
+on:
+  push:
+  pull_request:
+jobs:
+  fungsi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test core/functions/vault/tests/vault.test.ts
+      - run: node --test core/functions/aksi/tests/aksi.test.ts
+      - run: node --test core/functions/_bersama/http.test.ts
+      - run: node --test core/functions/_bersama/env.test.ts
+  bundel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node bangun_dashboard.mjs
+      - name: Berkas Dashboard harus mutakhir
+        run: git diff --exit-code -- ../dashboard ../core/sql/semua.sql
+      - run: node uji_bundel.mjs

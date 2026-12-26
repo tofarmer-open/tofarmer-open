@@ -1,0 +1,65 @@
+{
+  "_catatan": "Hanya nama parameter. Nilai diisi tiap komunitas. Jangan taruh rahasia di berkas ini.",
+  "identitas": {
+    "nama_komunitas": null,
+    "domain": null,
+    "tema": "menoreh-twilight-agritech",
+    "mode_bawaan": "terang atau gelap",
+    "bahasa": "id"
+  },
+  "kebijakan_ilmu": {
+    "ambang_suara_ilmu_baku": null
+  },
+  "keamanan": {
+    "maks_salah_pin": null,
+    "kunci_menit": null,
+    "sesi_hari": null,
+    "kode_reset_menit": null,
+    "kode_reset_maks_salah": null,
+    "pendaftaran_terbuka": null
+  },
+  "token": {
+    "label": null,
+    "asset_id": null,
+    "jaringan": null,
+    "kurs_rp_per_token": null
+  },
+  "ekonomi": {
+    "bunga_persen_pinjaman": null,
+    "tenor_hari": null,
+    "tenggang_hari": null,
+    "persen_dividen": null,
+    "batas_dividen_minus": null,
+    "plafon_harian_pencairan": null
+  },
+  "poin_dan_pangkat": {
+    "xp_per_aksi": {},
+    "tangga_komitmen": [],
+    "tangga_peran_pengetahuan": []
+  },
+  "keanggotaan": {
+    "aturan_masuk": null,
+    "aturan_keluar": null,
+    "batas_gabung_ulang": null
+  },
+  "infrastruktur": {
+    "supabase_url": null,
+    "supabase_anon_key_publik": null,
+    "bucket": {},
+    "penyedia_ai": null,
+    "penyedia_media": null,
+    "algod_url": null,
+    "indexer_url": null,
+    "vapid_public_key": null
+  },
+  "akun_khusus": {
+    "id_pengurus": [],
+    "dikecualikan_dari_transparansi": []
+  },
+  "kontak": {
+    "whatsapp_pasar": null
+  },
+  "tugas": {
+    "definisi": []
+  }
+}

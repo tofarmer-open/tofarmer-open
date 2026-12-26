@@ -1,0 +1,15 @@
+# Contoh penunjuk fungsi untuk Supabase CLI. Salin ke supabase/config.toml setelah `supabase init`
+# (gabungkan dengan isi bawaan; jangan menimpa project_id).
+# Kode fungsi ada di core/functions/, di luar folder supabase/functions, jadi titik masuknya ditunjuk eksplisit.
+# CATATAN: penunjukan ini belum diuji (CLI tidak tersedia di lingkungan penyusun). Bila `supabase functions deploy`
+# gagal menemukan impor relatif, salin core/functions/{vault,aksi,_bersama} ke supabase/functions/ sebagai alternatif.
+
+[functions.vault]
+enabled = true
+verify_jwt = false  # kunci publishable baru bukan JWT; fungsi ini membuktikan sesinya sendiri (token bertanda tangan)
+entrypoint = "../core/functions/vault/index.ts"
+
+[functions.aksi]
+enabled = true
+verify_jwt = false  # kunci publishable baru bukan JWT; fungsi ini membuktikan sesinya sendiri (token bertanda tangan)
+entrypoint = "../core/functions/aksi/index.ts"

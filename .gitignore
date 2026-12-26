@@ -1,0 +1,9 @@
+.env
+.env.*
+local/config.json
+node_modules/
+*.mnemonic
+secrets*
+supabase/.temp/
+.DS_Store
+__pycache__/
