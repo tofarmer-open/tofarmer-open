@@ -163,7 +163,7 @@ test("klien: semua kode galat yang dapat dikirim backend punya pesan Indonesia",
 test("HTML: lang id, CSP, tanpa skrip atau gaya inline, tanpa handler inline, skrip modul dari asal sendiri", () => {
   for (const nama of ["index.html", "masuk.html", "kirim.html"]) {
     const t = fs.readFileSync(path.join(WEB, nama), "utf8");
-    assert.match(t, /<html lang="id">/, nama);
+    assert.match(t, /<html lang="id"(?:\s[^>]*)?>/, nama);
     assert.match(t, /Content-Security-Policy[^>]*script-src 'self'/, nama);
     assert.match(t, /default-src 'none'/, nama);
     assert.ok(!/<script(?![^>]*\bsrc=)/i.test(t), nama + ": ada skrip inline");
@@ -180,36 +180,108 @@ test("HTML: lang id, CSP, tanpa skrip atau gaya inline, tanpa handler inline, sk
 
 test("tema: kontras WCAG AA pada versi terang dan gelap", () => {
   const css = fs.readFileSync(path.join(WEB, "css/tema.css"), "utf8");
-  const blok = (awal) => { const i = css.indexOf(awal); const j = css.indexOf("}", i); return Object.fromEntries([...css.slice(i, j).matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]])); };
+
+  const blok = (selector) => {
+    const i = css.indexOf(selector);
+    assert.notEqual(i, -1, `selector tidak ditemukan: ${selector}`);
+    const awal = css.indexOf("{", i);
+    const akhir = css.indexOf("}", awal);
+    return Object.fromEntries(
+      [...css.slice(awal, akhir).matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)]
+        .map((m) => [m[1], m[2].trim()])
+    );
+  };
+
   const terang = blok(":root {");
-  const gelap = blok(':root[data-tema="gelap"] {');
-  const gelapOtomatis = blok(':root:not([data-tema="terang"]) {');
-  assert.deepEqual(gelapOtomatis, gelap, "gelap otomatis sama dengan gelap manual");
-  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-  const rasio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const teks = [["teks", "latar"], ["teks", "latar-2"], ["teks", "panel"], ["teks-redup", "panel"], ["teks-redup", "latar"], ["merek", "panel"], ["merek-teks", "merek"], ["aksen", "panel"], ["bahaya", "panel"], ["bahaya", "sorot"], ["teks", "sorot"]];
-  for (const [nama, p] of [["terang", terang], ["gelap", gelap]]) {
-    for (const [a, b] of teks) assert.ok(rasio(p[a], p[b]) >= 4.5, `${nama}: ${a} di atas ${b} = ${rasio(p[a], p[b]).toFixed(2)}`);
-    assert.ok(rasio(p.fokus, p.panel) >= 3, `${nama}: indikator fokus`);
+  const gelap = { ...terang, ...blok(':root[data-tema="gelap"] {') };
+
+  const warna = (palet, nama, jejak = new Set()) => {
+    const nilai = palet[nama];
+    assert.ok(nilai, `token --${nama} tidak ditemukan`);
+    const referensi = nilai.match(/^var\((--[a-z0-9-]+)\)$/);
+    if (referensi) {
+      const kunci = referensi[1].slice(2);
+      assert.ok(!jejak.has(kunci), `referensi melingkar: ${kunci}`);
+      jejak.add(kunci);
+      return warna(palet, kunci, jejak);
+    }
+    assert.match(nilai, /^#[0-9a-fA-F]{6}$/, `warna --${nama} tidak valid`);
+    return nilai;
+  };
+
+  const lum = (h) => {
+    const c = [1, 3, 5].map((i) =>
+      parseInt(h.slice(i, i + 2), 16) / 255
+    ).map((v) =>
+      v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    );
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+
+  const rasio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((a, b) => b - a);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  const pasangan = [
+    ["teks", "latar"], ["teks", "latar-2"], ["teks", "panel"],
+    ["teks-redup", "panel"], ["teks-redup", "latar"],
+    ["merek", "panel"], ["merek-teks", "merek"], ["aksen", "panel"],
+    ["bahaya", "panel"], ["bahaya", "sorot"], ["teks", "sorot"],
+  ];
+
+  for (const [nama, palet] of [["terang", terang], ["gelap", gelap]]) {
+    for (const [a, b] of pasangan) {
+      const hasil = rasio(warna(palet, a), warna(palet, b));
+      assert.ok(hasil >= 4.5,
+        `${nama}: ${a} di atas ${b} = ${hasil.toFixed(2)}`);
+    }
+    const fokus = rasio(warna(palet, "fokus"), warna(palet, "panel"));
+    assert.ok(fokus >= 3, `${nama}: indikator fokus = ${fokus.toFixed(2)}`);
   }
 });
 
-test("tema: tombol bergilir otomatis, terang, gelap dan tersimpan", () => {
-  const dok = halaman("index.html").window.document;
+test("tema: otomatis mengikuti default halaman, pilihan manual dan penyimpanan", () => {
   const p = penyimpananPalsu();
+  const dok = halaman("index.html").window.document;
+
   pasangTema(dok, p, "otomatis");
-  const t = dok.getElementById("tombol-tema");
-  assert.equal(dok.documentElement.getAttribute("data-tema"), null);
-  t.click(); assert.equal(dok.documentElement.getAttribute("data-tema"), "terang"); assert.equal(p.getItem("tofarmer.tema"), "terang");
-  t.click(); assert.equal(dok.documentElement.getAttribute("data-tema"), "gelap");
-  t.click(); assert.equal(dok.documentElement.getAttribute("data-tema"), null);
+  const tombol = dok.getElementById("tombol-tema");
+
+  assert.equal(dok.documentElement.getAttribute("data-tema"), "terang");
+
+  tombol.click();
+  assert.equal(dok.documentElement.getAttribute("data-tema"), "terang");
+  assert.equal(p.getItem("tofarmer.tema"), "terang");
+
+  tombol.click();
+  assert.equal(dok.documentElement.getAttribute("data-tema"), "gelap");
+
+  tombol.click();
+  assert.equal(dok.documentElement.getAttribute("data-tema"), "terang");
+  assert.equal(p.getItem("tofarmer.tema"), "otomatis");
+
   p.setItem("tofarmer.tema", "gelap");
   const dok2 = halaman("index.html").window.document;
   pasangTema(dok2, p);
-  assert.equal(dok2.documentElement.getAttribute("data-tema"), "gelap", "pilihan tersimpan dipakai");
-  const dok3 = halaman("index.html").window.document;
-  pasangTema(dok3, penyimpananPalsu(), "nilai-aneh");
-  assert.equal(dok3.documentElement.getAttribute("data-tema"), null);
+  assert.equal(dok2.documentElement.getAttribute("data-tema"), "gelap");
+
+  const dokGelap = halaman("index.html").window.document;
+  dokGelap.documentElement.setAttribute("data-tema-default", "gelap");
+  pasangTema(dokGelap, penyimpananPalsu());
+  assert.equal(
+    dokGelap.documentElement.getAttribute("data-tema"),
+    "gelap",
+    "mode otomatis mengikuti default halaman gelap"
+  );
+
+  const dokInvalid = halaman("index.html").window.document;
+  pasangTema(dokInvalid, penyimpananPalsu(), "nilai-aneh");
+  assert.equal(
+    dokInvalid.documentElement.getAttribute("data-tema"),
+    "terang",
+    "default tidak valid kembali ke terang"
+  );
 });
 
 // ---------- beranda ----------
