@@ -2,7 +2,7 @@
 
 Infrastruktur digital terbuka untuk komunitas pertanian dan pembelajaran: akun dan sesi yang aman, aksi lima pilar, Ilmu Baku yang dapat ditelusuri, dan ledger yang terbuka. Dirancang agar komunitas lain dapat memasangnya sendiri.
 
-**Status: tahap awal.** Yang sudah ada dan lulus uji lokal: skema database Core (SQL), dua fungsi server (akun dan sesi, serta aksi), dan klien web minimal. **Belum diuji pada proyek produksi.** Modul lain baru berupa peta. Ikut menyempurnakan sangat diharapkan; lihat [CONTRIBUTING.md](CONTRIBUTING.md).
+**Status: tahap awal.** Yang sudah ada dan lulus uji lokal: skema database Core (SQL), dua fungsi server (akun dan sesi, serta aksi), dan klien web (beranda, feed, profil, notifikasi, pesan). **Belum diuji pada proyek produksi.** Modul lain baru berupa peta. Ikut menyempurnakan sangat diharapkan; lihat [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Ide dasar
 Tiga lapisan:

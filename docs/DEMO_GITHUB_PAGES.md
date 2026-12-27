@@ -52,3 +52,10 @@ Bila halaman web berubah: jalankan lagi perintah langkah 1 (menimpa berkas di fo
 | Respons `konfigurasi_server` | `SESI_KUNCI` atau `PIN_PEPPER` belum diisi (minimal 32 karakter). |
 | Respons `keamanan_belum_dikonfigurasi` | Baris `keamanan` belum dimasukkan ke `app_settings` (langkah 7 di panduan Supabase). |
 | Aksi tidak muncul di beranda | Aksi privat tidak ditampilkan; atau kebijakan baca publik belum terpasang (jalankan `semua.sql` utuh). |
+
+## Pengaturan tambahan untuk Pages dari repo ini
+Di **Settings → Secrets and variables → Actions → Variables** (opsional):
+- `WHATSAPP_ADMIN`: nomor tombol WhatsApp di beranda, contoh `6281234567890`.
+- `KEBIJAKAN_BERANDA`: JSON satu objek, contoh `{"persenPaket":"2%","fase":[{"target":100,"paket":"Teh"}],"walletDikecualikan":""}`.
+
+Setelah mengubahnya, jalankan ulang alur **Deploy ToFarmer Pages**. Tambahkan alamat Pages ke `ALLOWED_ORIGINS` di Supabase.
