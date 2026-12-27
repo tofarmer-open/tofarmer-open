@@ -22,9 +22,9 @@ export function aksiSupabase(db: SupabaseClient): AksiRepo {
     async pesanDaftar(profileId, lewati) {
       const pesan = periksa(await db.from("pesan_warga").select("id,pengirim_id,penerima_id,isi_pesan,sudah_dibaca,dibuat")
         .or(`penerima_id.eq.${profileId},pengirim_id.eq.${profileId}`).order("dibuat", { ascending: false }).range(lewati, lewati + 19), "pesan_daftar");
-      const hitung = await db.from("pesan_warga").select("id", { count: "exact", head: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false);
-      if (hitung.error) throw new Error(`pesan_hitung: ${hitung.error.message}`);
-      return { pesan: pesan ?? [], belum: hitung.count ?? 0 };
+      // Lencana hanya menampilkan sampai "9+", jadi cukup ambil paling banyak 100 baris.
+      const belum = periksa(await db.from("pesan_warga").select("id").eq("penerima_id", profileId).eq("sudah_dibaca", false).limit(100), "pesan_hitung");
+      return { pesan: pesan ?? [], belum: (belum as unknown[] | null)?.length ?? 0 };
     },
     async pesanKirim(profileId, username, isi) {
       // Garis bawah dan persen di-escape agar ilike mencocokkan nama persis, tanpa peduli huruf besar.
