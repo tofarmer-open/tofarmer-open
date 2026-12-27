@@ -152,6 +152,9 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
         ...ilmu.map((i) => ({ oleh: i.pembuat_id, dibuat: i.dibuat, pesan: (i.tahap === "baku" ? "menambahkan ilmu baku baru ke lumbung: " : "mengajukan usulan ilmu baru untuk di-vote bersama: ") + `"${i.judul}"` })),
       ].sort((a, b) => new Date(b.dibuat) - new Date(a.dibuat)).slice(0, 8);
     },
+    pesanDaftar: async (lewati = 0) => panggil("aksi", "pesan_daftar", bersesi({ lewati })),
+    pesanKirim: async (username, isi) => panggil("aksi", "pesan_kirim", bersesi({ username, isi })),
+    pesanDibaca: async () => panggil("aksi", "pesan_dibaca", bersesi({})),
     // Semua metode async: galat (termasuk belum masuk) selalu berupa promise yang ditolak.
     kirimAksi: async (b) => panggil("aksi", "kirim", bersesi({ pilar_aksi: b.pilar_aksi, judul_aksi: b.judul_aksi, deskripsi_proses: b.deskripsi_proses, media_url: b.media_url || null })),
     hapusAksi: async (id) => panggil("aksi", "hapus", bersesi({ id })),

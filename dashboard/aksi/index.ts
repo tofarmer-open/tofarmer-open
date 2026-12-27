@@ -66,7 +66,7 @@ async function jalankan(fn) {
   }
 }
 async function handleAksi(action, body, d) {
-  if (!["kirim", "hapus", "komentar", "reaksi"].includes(action)) return gagal2("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca"].includes(action)) return gagal2("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -88,6 +88,26 @@ async function handleAksi(action, body, d) {
     case "hapus": {
       if (!bulatPositif(body.id)) return gagal2("id_tidak_valid");
       return await d.aksi.hapus(pid, body.id) ? ok({ dihapus: true }) : gagal2("tidak_ditemukan");
+    }
+    // Pesan pribadi antar warga. Pengirim dan pemilik kotak selalu diambil dari sesi.
+    case "pesan_daftar": {
+      const lewati = body.lewati === void 0 ? 0 : body.lewati;
+      if (typeof lewati !== "number" || !Number.isInteger(lewati) || lewati < 0 || lewati > 1e5) return gagal2("id_tidak_valid");
+      return ok({ ...await d.aksi.pesanDaftar(pid, lewati) });
+    }
+    case "pesan_kirim": {
+      const tujuan = typeof body.username === "string" ? body.username.trim().replace(/^@/, "") : "";
+      const isi = typeof body.isi === "string" ? body.isi.trim() : "";
+      if (tujuan.length < 1 || tujuan.length > 50) return gagal2("tidak_ditemukan");
+      if (isi.length < 1 || isi.length > 1e3) return gagal2("komentar_tidak_valid");
+      return jalankan(async () => {
+        await d.aksi.pesanKirim(pid, tujuan, isi);
+        return ok();
+      });
+    }
+    case "pesan_dibaca": {
+      await d.aksi.pesanDibaca(pid);
+      return ok();
     }
     case "komentar": {
       if (!bulatPositif(body.contribution_id)) return gagal2("id_tidak_valid");
@@ -120,6 +140,19 @@ function aksiSupabase(db) {
     },
     async hapus(profileId, id) {
       return periksa(await db.rpc("aksi_hapus", { p_profile_id: profileId, p_id: id }), "hapus") === true;
+    },
+    async pesanDaftar(profileId, lewati) {
+      const pesan = periksa(await db.from("pesan_warga").select("id,pengirim_id,penerima_id,isi_pesan,sudah_dibaca,dibuat").or(`penerima_id.eq.${profileId},pengirim_id.eq.${profileId}`).order("dibuat", { ascending: false }).range(lewati, lewati + 19), "pesan_daftar");
+      const belum = periksa(await db.from("pesan_warga").select("id").eq("penerima_id", profileId).eq("sudah_dibaca", false).limit(100), "pesan_hitung");
+      return { pesan: pesan ?? [], belum: belum?.length ?? 0 };
+    },
+    async pesanKirim(profileId, username, isi) {
+      const tujuan = periksa(await db.from("profiles").select("id").ilike("username", username.replace(/[\\%_]/g, "\\$&")).maybeSingle(), "pesan_tujuan");
+      if (!tujuan) throw new Error("tidak_ditemukan");
+      periksa(await db.from("pesan_warga").insert({ pengirim_id: profileId, penerima_id: tujuan.id, isi_pesan: isi }), "pesan_kirim");
+    },
+    async pesanDibaca(profileId) {
+      periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
     },
     async komentar(profileId, contributionId, isi) {
       return periksa(await db.rpc("komentar_tambah", { p_profile_id: profileId, p_contribution_id: contributionId, p_isi: isi }), "komentar");

@@ -343,3 +343,9 @@ textarea#profilePostBox {
 .item-notif small { display:block; color:#999; font-size:10px; margin-top:3px; }
 .box-notif .belum { padding:15px; text-align:center; }
 @media (max-width:768px) { .box-notif { top:140px; left:50%; transform:translateX(-50%); width:280px; max-height:320px; } }
+.bulatan .b-pesan { position:relative; }
+#daftarPesan { margin-top:12px; max-height:320px; overflow-y:auto; border-top:2px solid #eee; padding-top:10px; }
+.gelembung { width:fit-content; max-width:85%; margin:0 0 10px; padding:8px 12px; border-radius:14px; background:#f1f5f3; font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.gelembung.saya { margin-left:auto; background:#dff1e6; }
+.gelembung b { font-size:11px; color:#2f6f4e; } .gelembung small { display:block; font-size:10px; color:#999; }
+.atur .muat-lama { background:none; color:#2f6f4e; width:100%; }

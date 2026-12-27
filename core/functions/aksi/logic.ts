@@ -30,7 +30,7 @@ async function jalankan(fn: () => Promise<Res>): Promise<Res> {
 }
 
 export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Promise<Res> {
-  if (!["kirim", "hapus", "komentar", "reaksi"].includes(action as string)) return gagal("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca"].includes(action as string)) return gagal("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -54,6 +54,26 @@ export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Pro
     case "hapus": {
       if (!bulatPositif(body.id)) return gagal("id_tidak_valid");
       return (await d.aksi.hapus(pid, body.id)) ? ok({ dihapus: true }) : gagal("tidak_ditemukan");
+    }
+
+    // Pesan pribadi antar warga. Pengirim dan pemilik kotak selalu diambil dari sesi.
+    case "pesan_daftar": {
+      const lewati = body.lewati === undefined ? 0 : body.lewati;
+      if (typeof lewati !== "number" || !Number.isInteger(lewati) || lewati < 0 || lewati > 100000) return gagal("id_tidak_valid");
+      return ok({ ...(await d.aksi.pesanDaftar(pid, lewati)) });
+    }
+
+    case "pesan_kirim": {
+      const tujuan = typeof body.username === "string" ? body.username.trim().replace(/^@/, "") : "";
+      const isi = typeof body.isi === "string" ? body.isi.trim() : "";
+      if (tujuan.length < 1 || tujuan.length > 50) return gagal("tidak_ditemukan");
+      if (isi.length < 1 || isi.length > 1000) return gagal("komentar_tidak_valid");
+      return jalankan(async () => { await d.aksi.pesanKirim(pid, tujuan, isi); return ok(); });
+    }
+
+    case "pesan_dibaca": {
+      await d.aksi.pesanDibaca(pid);
+      return ok();
     }
 
     case "komentar": {

@@ -112,3 +112,8 @@ test("galat tak terduga dari repositori diteruskan (menjadi 500), bukan disamark
   const rusak = { repo: null as never, aksi: { kirim: async () => { throw new Error("database mati"); } } as never, sesiKunci: "x", now: () => 0 };
   await assert.rejects(() => handleAksi("kirim", { ...ani, pilar_aksi: 3, judul_aksi: "x" }, rusak));
 });
+
+test("pesan: ditolak tanpa sesi", async () => {
+  const r = await handleAksi("pesan_daftar", {}, { repo: {}, aksi: {}, sesiKunci: "x".repeat(32), now: () => Date.now() } as never);
+  assert.equal(r.ok, false);
+});

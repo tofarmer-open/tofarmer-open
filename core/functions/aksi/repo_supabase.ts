@@ -19,6 +19,22 @@ export function aksiSupabase(db: SupabaseClient): AksiRepo {
     async hapus(profileId, id) {
       return periksa(await db.rpc("aksi_hapus", { p_profile_id: profileId, p_id: id }), "hapus") === true;
     },
+    async pesanDaftar(profileId, lewati) {
+      const pesan = periksa(await db.from("pesan_warga").select("id,pengirim_id,penerima_id,isi_pesan,sudah_dibaca,dibuat")
+        .or(`penerima_id.eq.${profileId},pengirim_id.eq.${profileId}`).order("dibuat", { ascending: false }).range(lewati, lewati + 19), "pesan_daftar");
+      // Lencana hanya menampilkan sampai "9+", jadi cukup ambil paling banyak 100 baris.
+      const belum = periksa(await db.from("pesan_warga").select("id").eq("penerima_id", profileId).eq("sudah_dibaca", false).limit(100), "pesan_hitung");
+      return { pesan: pesan ?? [], belum: (belum as unknown[] | null)?.length ?? 0 };
+    },
+    async pesanKirim(profileId, username, isi) {
+      // Garis bawah dan persen di-escape agar ilike mencocokkan nama persis, tanpa peduli huruf besar.
+      const tujuan = periksa(await db.from("profiles").select("id").ilike("username", username.replace(/[\\%_]/g, "\\$&")).maybeSingle(), "pesan_tujuan") as { id: string } | null;
+      if (!tujuan) throw new Error("tidak_ditemukan");
+      periksa(await db.from("pesan_warga").insert({ pengirim_id: profileId, penerima_id: tujuan.id, isi_pesan: isi }), "pesan_kirim");
+    },
+    async pesanDibaca(profileId) {
+      periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
+    },
     async komentar(profileId, contributionId, isi) {
       return periksa(await db.rpc("komentar_tambah", { p_profile_id: profileId, p_contribution_id: contributionId, p_isi: isi }), "komentar");
     },

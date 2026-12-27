@@ -9,6 +9,11 @@ export interface AksiRepo {
   hapus(profileId: string, id: number): Promise<boolean>;
   komentar(profileId: string, contributionId: number, isi: string): Promise<{ id: number; contribution_id: number; profile_id: string; isi: string; dibuat: string }>; // melempar Error("tidak_ditemukan")
   reaksi(profileId: string, jenis: "aksi", kontenId: string, tipe: "sruput" | "cangkul"): Promise<Reaksi>; // melempar Error("tidak_ditemukan")
+  pesanDaftar(profileId: string, lewati: number): Promise<{ pesan: Pesan[]; belum: number }>;
+  pesanKirim(profileId: string, username: string, isi: string): Promise<void>; // melempar Error("tidak_ditemukan")
+  pesanDibaca(profileId: string): Promise<void>;
 }
+
+export type Pesan = { id: string; pengirim_id: string; penerima_id: string; isi_pesan: string; sudah_dibaca: boolean; dibuat: string };
 
 export type DepsAksi = DepsSesi & { aksi: AksiRepo };

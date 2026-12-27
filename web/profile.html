@@ -18,13 +18,23 @@
 <div id="profileWorkspace" class="sembunyi">
 <div class="bulatan">
 <button type="button" class="b-notif" id="btn-lonceng" disabled title="Pemberitahuan" aria-label="Pemberitahuan">🔔<span id="badge-notif" class="lencana sembunyi"></span></button>
-<button type="button" class="b-pesan" disabled title="Pesan: belum tersedia" aria-label="Pesan (belum tersedia)">✉️</button>
+<button type="button" class="b-pesan" id="btn-pesan" disabled title="Pesan Warga" aria-label="Pesan Warga">✉️<span id="badge-pesan" class="lencana sembunyi"></span></button>
 <button type="button" class="b-dompet" disabled title="Dompet: belum tersedia" aria-label="Dompet (belum tersedia)">💰</button>
 <button type="button" class="b-atur" id="btn-pengaturan" title="Pengaturan Profil" aria-label="Pengaturan Profil">⚙️</button>
 </div>
 <div id="box-notif" class="box-notif sembunyi">
 <div class="kepala-notif"><span>Pemberitahuan Ladang</span><button type="button" id="btn-tandai-baca">Tandai Dibaca</button></div>
 <div id="list-notif"><p class="belum">Memuat pemberitahuan...</p></div>
+</div>
+<div id="inboxModal" class="lapis-atur sembunyi">
+<div class="kotak-atur atur">
+<div class="kepala-atur"><span>✉️ Pesan Warga</span><button type="button" id="tutup-pesan">✕</button></div>
+<label for="targetUsernameInput">Username tujuan</label><input id="targetUsernameInput" maxlength="50" placeholder="Masukkan Username tujuan...">
+<label for="pesanBaruText">Pesan</label><textarea id="pesanBaruText" maxlength="1000" rows="3" placeholder="Tulis pesan..."></textarea>
+<button type="button" id="kirim-pesan">Kirim Pesan</button>
+<div id="status-pesan" aria-live="polite"></div>
+<div id="daftarPesan"></div>
+</div>
 </div>
 <div id="panel-atur" class="lapis-atur sembunyi">
 <div class="kotak-atur atur">
@@ -62,5 +72,6 @@
 </div>
 <script type="module" src="js/halaman-profil.js"></script>
 <script type="module" src="js/notifikasi.js"></script>
+<script type="module" src="js/pesan.js"></script>
 </body>
 </html>
