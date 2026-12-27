@@ -52,6 +52,21 @@ Jangan menempelkan kata sandi database, kunci secret, `SESI_KUNCI`, atau `PIN_PE
     ```
 16. Bila ada yang gagal: Dashboard, Edge Functions, pilih fungsi, **Logs**; dan di browser tekan F12, tab **Console** dan **Network**. Kirim pesan galatnya.
 
+## F. Pengaturan komunitas dan pembaruan
+
+**Isian `web/config.js`** selain alamat dan kunci publik (lihat `web/config.example.js`): `whatsappAdmin`, `persenPaket`, `fase`, `walletDikecualikan`. Bila kosong, bagian terkait di beranda disembunyikan.
+
+**Foto profil:** bucket Storage publik `avatar` dibuat otomatis oleh fungsi `vault` pada unggahan pertama.
+
+**Mencoba profil:** buka `/index-utama.html`, ganti foto lewat tanda ✏️, lalu **Lihat Profil** untuk mencoba ⚙️ (bio, ganti PIN), 🔔, dan ✉️ (kirim pesan antar dua akun).
+
+**Memperbarui pemasangan lama:** ambil kode terbaru, tempel ulang `dashboard/vault/index.ts` dan `dashboard/aksi/index.ts` ke fungsi masing-masing, **Deploy**, dan biarkan **Verify JWT** mati. Bila SQL berubah, ikuti catatan rilisnya. Muat ulang halaman di jendela privat agar berkas lama di cache tidak terpakai.
+
+**Galat yang sering muncul:**
+- CORS: alamat halaman belum ada di `ALLOWED_ORIGINS`.
+- `aksi_tidak_dikenal`: fungsi di Supabase masih versi lama, deploy ulang.
+- `... is not a function` di Console: browser memakai JavaScript lama dari cache.
+
 ## Membuat ulang berkas Dashboard
 `dashboard/*` dan `core/sql/semua.sql` dihasilkan otomatis. Jangan disunting; ubah sumbernya di `core/`, lalu:
 ```
