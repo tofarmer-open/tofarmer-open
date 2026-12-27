@@ -1,27 +1,349 @@
-<!doctype html>
-<html lang="id" data-tema-default="terang">
+<!DOCTYPE html>
+<html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
-  <title>Komunitas</title>
-  <link rel="stylesheet" href="css/tema.css">
-  <script type="module" src="js/halaman-beranda.js"></script>
+  <meta charset="UTF-8" />
+  <script>
+    // Tautan bagikan lama (/?post=..., ?u=..., ?id=...) diteruskan ke beranda lengkap
+    if (/[?&](post|u|id)=/.test(location.search)) location.replace("index-utama.html" + location.search + location.hash);
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToFarmer — Nabung Receh & Sensasi dapat Paket Bulanan</title>
+  <meta name="description" content="Celengan receh bersama. Tanpa ribet. Kalau ada hasil, ada kejutan paket nyata buat dapur." />
+  <meta property="og:title" content="ToFarmer — Celengan Receh & Sensasi Paket Bulanan" />
+  <meta property="og:description" content="Celengan receh bersama. Kalau ada hasil, ada kejutan paket nyata buat dapur." />
+  <meta property="og:image" content="https://afpzddwuikvwsedzgsee.supabase.co/storage/v1/object/public/profile-posts/tofarmer-kecil.png" />
+  <meta property="og:type" content="website" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="aset/favicon.png">
+  <!-- PWA: manifest dan tof-install menyusul setelah modulnya dipindahkan -->
+  <meta name="theme-color" content="#2f6f4e">
+  <link rel="apple-touch-icon" href="aset/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="ToFarmer">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { background: #f4f7f5; color: #1c2b22; overflow-x: hidden; line-height: 1.55; }
+    .container { max-width: 740px; margin: 0 auto; padding: 1.25rem 1rem 5.5rem; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0 1.25rem; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #2f6f4e; font-weight: 700; font-size: 18px; }
+    .logo { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 2px solid rgba(47,111,78,.2); object-fit: cover; }
+    .btn-ruang-dalam { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(47,111,78,.22); color: #2f6f4e; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+
+    .hero { background: linear-gradient(145deg, #ffffff 0%, #eef7f1 100%); border: 1px solid rgba(76,175,122,.22); border-radius: 22px; padding: 22px 20px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(47,111,78,.05); }
+    .hero-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #2f6f4e; background: rgba(76,175,122,.14); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .hero h1 { font-size: 21px; line-height: 1.35; margin-bottom: 8px; }
+    .hero p { font-size: 13px; color: #54665c; }
+
+    .card { background: #fff; border: 1px solid rgba(0,0,0,.06); border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.035); }
+    .celengan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: #f9fbf9; border: 1px solid rgba(47,111,78,.12); border-radius: 14px; padding: 12px 14px; }
+    .stat-label { font-size: 11px; color: #6f7f76; display: block; margin-bottom: 3px; }
+    .stat-val { font-size: 20px; font-weight: 700; color: #2f6f4e; }
+    .stat-val.gold { color: #b88f1e; }
+    .stat-sub { font-size: 11px; color: #7c8c83; margin-top: 2px; }
+
+    /* TANGGA FASE & PAKET */
+    .fase-box { background: linear-gradient(135deg, #fffdf6 0%, #f4faf6 100%); border: 1px solid rgba(201,162,39,.32); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .fase-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #8a6d0b; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+    .progress-track { height: 10px; background: #e9ecea; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #4caf7a, #c9a227); border-radius: 999px; transition: width .5s ease; }
+    .fase-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px; }
+    .fase-item { background: #fff; border: 1px solid rgba(0,0,0,.06); border-radius: 12px; padding: 9px 11px; color: #54665c; }
+    .fase-item.lulus { border-color: rgba(76,175,122,.35); background: #f6fbf8; }
+    .fase-item.aktif { border-color: #c9a227; background: #fff9e8; color: #1c2b22; }
+    .fase-top { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; margin-bottom: 2px; color: #2f6f4e; }
+    .paket-tag { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 600; color: #8a6d0b; background: rgba(201,162,39,.14); padding: 2px 7px; border-radius: 999px; }
+    .tangga-lanjut { margin-top: 10px; font-size: 11px; color: #6f7f76; background: rgba(255,255,255,.72); border-radius: 10px; padding: 8px 10px; }
+    .tangga-lanjut b { color: #2f6f4e; }
+
+    /* WARGA & AVATAR */
+    .warga-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.05); flex-wrap: wrap; }
+    #avatarStack { display: flex; align-items: center; padding-left: 8px; overflow-x: auto; scrollbar-width: none; }
+    #avatarStack::-webkit-scrollbar { display: none; }
+    .avatar-item { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; margin-left: -8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); cursor: pointer; }
+
+    .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary, .btn-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .btn-primary { background: linear-gradient(90deg, #4caf7a, #c9a227); color: #fff; }
+    .btn-secondary { background: #fff; border: 1.5px solid #4caf7a; color: #2f6f4e; }
+
+    /* 2 KARTU TUJUAN RINGKAS */
+    .vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .vision-card { background: #fff; border: 1px solid rgba(0,0,0,.06); border-radius: 18px; padding: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.03); }
+    .vision-card h2 { font-size: 14px; color: #2f6f4e; margin-bottom: 6px; }
+    .vision-card p { font-size: 12px; color: #54665c; }
+
+    /* FITUR UNGGULAN */
+    .section-title { font-size: 14px; font-weight: 700; color: #2f6f4e; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tool-card { display: block; background: #f9fbf9; border: 1px solid rgba(47,111,78,.12); border-radius: 14px; padding: 12px; text-decoration: none; color: inherit; }
+    .tool-card:hover { background: #eef7f1; border-color: #4caf7a; }
+    .tool-icon { font-size: 20px; margin-bottom: 6px; }
+    .tool-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .tool-desc { font-size: 11px; color: #6f7f76; }
+
+    .footer-door { text-align: center; padding: 18px 14px; border-radius: 18px; background: #fff; border: 1px dashed rgba(47,111,78,.28); }
+    .footer-door p { font-size: 12px; color: #6f7f76; margin-bottom: 10px; }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .footer-links a { font-size: 12px; font-weight: 600; color: #2f6f4e; text-decoration: none; padding: 7px 14px; border-radius: 10px; background: #eef7f1; }
+
+    .tof-wa-float { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #5dff9d, #24b45a); box-shadow: 0 4px 16px rgba(37,211,102,.35); z-index: 999; }
+    .tof-wa-float img { width: 30px; height: 30px; }
+
+    @media (max-width: 560px) {
+      .celengan-grid, .fase-list, .cta-row, .vision-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <div class="wadah">
-    <header class="situs">
-      <h1 id="nama-situs">Komunitas</h1>
-      <nav class="menu" aria-label="Menu utama">
-        <span id="menu"></span>
-        <button type="button" class="sekunder" id="tombol-tema">Tema</button>
-      </nav>
-    </header>
-    <main>
-      <div id="pesan" aria-live="polite"></div>
-      <div id="daftar-aksi"></div>
-      <p><button type="button" id="muat-lagi" class="sekunder sembunyi">Muat lebih banyak</button></p>
-    </main>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <a class="brand" href="index.html">
+      <img class="logo" src="aset/logo.png" alt="Logo ToFarmer" />
+      <span>ToFarmer</span>
+    </a>
+    <a class="btn-ruang-dalam" href="index-utama.html">🚪 Ruang Lengkap →</a>
+  </header>
+
+  <!-- BANNER PWA -->
+  <div id="pwaBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid rgba(76,175,122,.3);border-radius:16px;padding:10px 14px;margin:0 0 14px;box-shadow:0 4px 12px rgba(0,0,0,.03);">
+    <div style="min-width:0;">
+      <div style="font-size:12px;font-weight:700;color:#2f6f4e;">Pasang Aplikasi ToFarmer</div>
+      <div style="font-size:10px;color:#6f7f76;">Buka lebih cepat dari layar HP</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button data-tof-instal type="button" style="background:linear-gradient(90deg,#4caf7a,#c9a227);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;">⚡ Pasang</button>
+      <button data-tof-instal-tutup type="button" aria-label="Tutup" style="background:none;border:none;color:#9aa8a0;font-size:15px;cursor:pointer;padding:4px;">✕</button>
+    </div>
   </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="hero-badge">📦 SANTAI TANPA RIBET</span>
+    <h1>Nanam-nanam , catat-catat atau sekedar ngobrol sambil usaha bareng. Siapa tahu bulan ini ada paket kejutan buat dapur.</h1>
+    <p>Tanpa beban belajar rumit. Modal dikelola hati-hati dan dicatat terbuka; hasil bulanan tidak dijamin. Kalau ada hasil, 1% disisihkan jadi paket dapur lewat kocokan: minyak goreng, gula, kopi, teh, hingga beras.</p>
+  </section>
+
+  <!-- KARTU CELENGAN & TANGGA FASE -->
+  <section class="card">
+    <div class="celengan-grid">
+      <div class="stat-box">
+        <span class="stat-label">Posisi Aset Sekarang</span>
+        <div class="stat-val gold" id="totalAsset">Memuat...</div>
+        <div class="stat-sub">Total aset ekosistem</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Kocokan 1% Profit Bulanan</span>
+        <div class="stat-val" id="paketBulanIni">...</div>
+        <div class="stat-sub">Diambil dari 1% profit bulanan (bukan modal)</div>
+      </div>
+    </div>
+
+    <!-- TANGGA MENUJU KEMANDIRIAN -->
+    <div class="fase-box">
+      <div class="fase-head">
+        <span>🪜 Tangga Menuju Kemandirian</span>
+        <span id="statusFase"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="faseBar" style="width: 0%;"></div>
+      </div>
+      <div class="fase-list" id="faseList"></div>
+      <div class="tangga-lanjut">
+        <b>Sensasi paket anti-pecah:</b> Fokus ke barang yang aman dikirim ekspedisi (minyak goreng, gula, kopi, teh, atau beras sekarung)—tanpa telur biar nggak pecah di jalan.
+      </div>
+    </div>
+
+    <!-- WARGA & AVATAR -->
+    <div class="warga-bar">
+      <div id="avatarStack"></div>
+      <span style="font-size:11px;color:#6f7f76;font-weight:600;" id="wargaCount">Warga ikut celengan</span>
+    </div>
+
+    <!-- 2 TOMBOL AKSI UTAMA -->
+    <div class="cta-row" style="margin-top:14px;">
+      <a class="btn-primary" id="btnNabung" href="index-utama.html?daftar=1">🪙 Ikut Nabung Receh</a>
+      <a class="btn-secondary" href="index-utama.html">🌾 Lihat Obrolan Warga</a>
+    </div>
+  </section>
+
+  <!-- MESIN COMPOUNDING & TUJUAN AKHIR -->
+  <section class="vision-grid">
+    <div class="vision-card">
+      <h2>⚙️ Mesin Compounding </h2>
+      <p>Mindset kompounding bisa menjadi semacam kompas keuangan untuk menjalankan usaha apa pun.</p>
+    </div>
+    <div class="vision-card">
+      <h2>🌿 Gaji Otomatis & Kebebasan Berkarya</h2>
+      <p>Tujuan akhirnya: hasil pengelolaan bulanan cukup untuk menyokong kehidupan dapur atau program ToFarmer yang paling idealis sekalipun—tanpa pusing biaya, bahkan membuka ruang pendapatan pasif.</p>
+    </div>
+  </section>
+
+  <!-- FITUR UNGGULAN -->
+  <section class="card">
+    <div class="section-title">
+      <span>🧰 Perkakas Langsung Pakai</span>
+      <span style="font-size:11px;font-weight:400;color:#6f7f76;">Tinggal pakai, nggak pakai teori</span>
+    </div>
+    <div class="tools-grid">
+      <a class="tool-card" href="html/pranoto_mongso.html">
+        <div class="tool-icon">🧭</div>
+        <div class="tool-name">Pranoto Mongso</div>
+        <div class="tool-desc">Baca musim sebelum menanam</div>
+      </a>
+      <a class="tool-card" href="tube.html">
+        <div class="tool-icon"><svg width="46" height="46" viewBox="0 0 32 32" style="display:block">
+                    <rect x="2" y="2" width="28" height="28" rx="8"
+                        fill="#0d1e14" stroke="#22c55e" stroke-width="2.5"/>
+                    <polygon points="12,10 23,16 12,22" fill="#fde047"/>
+                </svg></div>
+        <div class="tool-name">ToF Tube</div>
+        <div class="tool-desc">Video pilihan yang ringan dan berguna</div>
+      </a>
+      <a class="tool-card" href="html/data-tani.html">
+        <div class="tool-icon">🌱📈</div>
+        <div class="tool-name">Catat Hasil Tani</div>
+        <div class="tool-desc">Aplikasi pencatatan hasil pertanian agar memudahkan
+                dalam pembukuan. Catat jumlah tanaman, tanggal,
+                hasil panen, harga per kilo, dan pendapatan.</div>
+      </a>
+      <a class="tool-card" href="html/pasar_tofarmer.html">
+        <div class="tool-icon">🛒</div>
+        <div class="tool-name">Pasar ToFarmer</div>
+        <div class="tool-desc">Barang pilihan dan belanja/jual</div>
+      </a>
+<a class="tool-card" href="desa-tof-isoteri.html">
+        <div class="tool-icon">🏙️</div>
+        <div class="tool-name">Desa TOF (Game)</div>
+        <div class="tool-desc">Denyut nadi Desa</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- PINTU MASUK HALAMAN 2 -->
+  <div class="footer-door">
+    <p>Sudah akrab dan mau ikut posting, komentar, atau masuk ke ruang sistem lengkap?</p>
+    <div class="footer-links">
+      <a href="index-utama.html">🚪 Masuk ke Beranda Lengkap</a>
+      <a href="html/fitur-ilmu.html">🧭 Semua Fitur</a>
+      <a href="html/tentang.html">🤝 Tentang</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FLOATING WHATSAPP -->
+<a href="https://wa.me/6285228028131?text=Halo%20Admin%20ToFarmer%20%F0%9F%8C%BF" class="tof-wa-float" target="_blank" aria-label="Chat WhatsApp">
+  <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WA" />
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="js/sambung.js"></script>
+<!-- PWA: manifest dan tof-install menyusul setelah modulnya dipindahkan -->
+<script>
+  const WALLET_DIKECUALIKAN = "R6QSHNSCY4HBQBH4UTSBJOJZTQTHCHW4IDQVXRVKR7EAQ2IDU7MSYCST5I";
+
+  // Target fase disamakan dengan updateFaseProgress() di app.js
+  const FASE = [
+    { target: 10,     paket: "Pulsa / Kuota" },
+    { target: 500,    paket: "Teh / Kopi Sachet" },
+    { target: 1000,   paket: "Minyak Goreng / Gula" },
+    { target: 3000,   paket: "Kopi, Gula & Teh" },
+    { target: 10000,  paket: "Beras 5 Kg + Kopi" },
+    { target: 30000,  paket: "Beras + Paket Dapur" },
+    { target: 100000, paket: "Beras + Paket Dapur" }
+  ];
+  const angka = n => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+
+  // Kartu fase: yang sudah lulus + satu yang sedang dikejar. Kartu bertambah saat fase baru terbuka.
+  function gambarFase(tof) {
+    let aktif = FASE.findIndex(f => tof < f.target);
+    const tamat = aktif === -1;
+    if (tamat) aktif = FASE.length - 1;
+    const sebelum = aktif > 0 ? FASE[aktif - 1].target : 0;
+    const pct = tamat ? 100 : Math.max(0, Math.min(100, (tof - sebelum) / (FASE[aktif].target - sebelum) * 100));
+
+    document.getElementById("faseList").innerHTML = FASE.slice(0, aktif + 1).map((f, i) => {
+      const lulus = tof >= f.target;
+      return `<div class="fase-item ${lulus ? "lulus" : "aktif"}">
+        <div class="fase-top"><span>Fase ${i + 1} · ${angka(f.target)} TOF</span><span>${lulus ? "✅ LULUS" : "🎯 BERJALAN"}</span></div>
+        <div>${lulus ? "Sudah terbukti" : "Kurang " + angka(f.target - tof) + " TOF lagi"}</div>
+        <span class="paket-tag">${f.paket}</span>
+      </div>`;
+    }).join("");
+
+    document.getElementById("faseBar").style.width = pct + "%";
+    document.getElementById("statusFase").textContent = tamat
+      ? "Semua fase terlampaui"
+      : "Menuju Fase " + (aktif + 1) + " · " + Math.floor(pct) + "%";
+    const terbuka = FASE.filter(f => tof >= f.target).pop();
+    document.getElementById("paketBulanIni").textContent = terbuka ? terbuka.paket : "Segera dibuka";
+  }
+
+  function tampilkanAset(profiles) {
+    const total = profiles.reduce((sum, u) =>
+      u.id === WALLET_DIKECUALIKAN ? sum : sum + (Number(u.saldo_tof) || 0), 0);
+    if (total <= 0) return;
+    document.getElementById("totalAsset").textContent = angka(total) + " TOF";
+    gambarFase(total);
+  }
+
+  // Sudah login: Nabung Ladang (alur QRIS di Dompet). Belum: daftar + persetujuan.
+  function aturTombolNabung() {
+    const btn = document.getElementById("btnNabung");
+    let masuk = false;
+    try { masuk = !!localStorage.getItem("tof_wallet"); } catch (e) {}
+    btn.href = masuk ? "html/dompet.html?nabung=1" : "index-utama.html?daftar=1";
+    btn.textContent = masuk ? "🌱 Nabung Ladang" : "🪙 Ikut Nabung Receh";
+  }
+
+  async function muatRingkasanBeranda() {
+    try {
+      if (typeof supabaseClient === "undefined") return;
+
+      const { data: profiles, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, avatar_url, saldo_tof");
+
+      if (error || !profiles) return;
+
+      tampilkanAset(profiles);
+
+      const stackEl = document.getElementById("avatarStack");
+      const countEl = document.getElementById("wargaCount");
+      if (stackEl) {
+        stackEl.innerHTML = "";
+        profiles.slice(0, 14).forEach(u => {
+          const img = document.createElement("img");
+          img.src = u.avatar_url || "aset/favicon.png";
+          img.alt = u.username || "Warga";
+          img.title = "@" + (u.username || "warga");
+          img.className = "avatar-item";
+          img.onclick = () => { window.location.href = "profile.html?u=" + encodeURIComponent(u.username || ""); };
+          stackEl.appendChild(img);
+        });
+      }
+      if (countEl) {
+        countEl.textContent = profiles.length + " warga terhubung";
+      }
+
+      // Sama seperti app.js: minta server menyegarkan saldo (dibatasi server), lalu baca ulang
+      const { data: seg } = await supabaseClient.functions.invoke("tof-vault", { body: { action: "saldo_segarkan" } });
+      if (seg && seg.ok && seg.disegarkan) {
+        const { data: segar } = await supabaseClient.from("profiles").select("id, saldo_tof");
+        if (segar) tampilkanAset(segar);
+      }
+    } catch (e) {
+      console.log("Ringkasan beranda:", e);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { aturTombolNabung(); muatRingkasanBeranda(); });
+  window.addEventListener("pageshow", aturTombolNabung);
+</script>
 </body>
 </html>
