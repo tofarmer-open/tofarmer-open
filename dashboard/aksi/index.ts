@@ -2,10 +2,10 @@
 // Tempel seluruh isi berkas ini ke editor Edge Function di Dashboard Supabase (satu berkas).
 
 
-// core/functions/aksi/index.ts
+// ../core/functions/aksi/index.ts
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// core/functions/vault/lib.ts
+// ../core/functions/vault/lib.ts
 var enc = new TextEncoder();
 function toHex(buf) {
   const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -32,7 +32,7 @@ async function periksaToken(token, profileId, saltPin, kunci, nowMs) {
   return timingSafeEqual(await hmacHex(kunci, `${profileId}.${exp}.${saltPin}`), bagian[2]);
 }
 
-// core/functions/vault/logic.ts
+// ../core/functions/vault/logic.ts
 var gagal = (error, x = {}) => ({ ok: false, error, ...x });
 var RE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function autentikasi(body, d) {
@@ -44,7 +44,7 @@ async function autentikasi(body, d) {
   return profil ? { profil } : { gagal: gagal("sesi_tidak_valid") };
 }
 
-// core/functions/aksi/logic.ts
+// ../core/functions/aksi/logic.ts
 var ok = (x = {}) => ({ ok: true, ...x });
 var gagal2 = (error, x = {}) => ({ ok: false, error, ...x });
 var bulatPositif = (v) => typeof v === "number" && Number.isInteger(v) && v > 0 && v < 2 ** 53;
@@ -105,7 +105,7 @@ async function handleAksi(action, body, d) {
   return gagal2("aksi_tidak_dikenal");
 }
 
-// core/functions/aksi/repo_supabase.ts
+// ../core/functions/aksi/repo_supabase.ts
 function periksa(r, konteks) {
   if (r.error) {
     if (r.error.message.includes("aksi tidak ditemukan")) throw new Error("tidak_ditemukan");
@@ -130,7 +130,7 @@ function aksiSupabase(db) {
   };
 }
 
-// core/functions/vault/repo_supabase.ts
+// ../core/functions/vault/repo_supabase.ts
 var KOLOM_PROFIL = "id, username, role, bio, avatar_url, dibuat";
 function ambil(r, konteks) {
   if (r.error) throw new Error(`${konteks}: ${r.error.message}`);
@@ -223,7 +223,7 @@ function repoSupabase(db) {
   };
 }
 
-// core/functions/_bersama/http.ts
+// ../core/functions/_bersama/http.ts
 var MAKS_BADAN = 16 * 1024;
 function daftarAsal(nilai) {
   return (nilai ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -269,7 +269,7 @@ function statusDari(res) {
   return res.ok ? 200 : STATUS_GALAT[res.error ?? ""] ?? 400;
 }
 
-// core/functions/_bersama/env.ts
+// ../core/functions/_bersama/env.ts
 function ambilKunciServer(baca) {
   const baru = baca("SUPABASE_SECRET_KEYS");
   if (baru) {
@@ -283,7 +283,7 @@ function ambilKunciServer(baca) {
   return baca("SUPABASE_SERVICE_ROLE_KEY") || null;
 }
 
-// core/functions/aksi/index.ts
+// ../core/functions/aksi/index.ts
 var asal = daftarAsal(Deno.env.get("ALLOWED_ORIGINS"));
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: kepala(req, asal) });

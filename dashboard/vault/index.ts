@@ -2,10 +2,10 @@
 // Tempel seluruh isi berkas ini ke editor Edge Function di Dashboard Supabase (satu berkas).
 
 
-// core/functions/vault/index.ts
+// ../core/functions/vault/index.ts
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// core/functions/vault/lib.ts
+// ../core/functions/vault/lib.ts
 var PBKDF2_ITER = 12e4;
 var PANJANG_PIN = 6;
 var enc = new TextEncoder();
@@ -86,7 +86,7 @@ function hashKodeReset(profileId, kode, pepper) {
   return hmacHex(pepper, `resetpin.${profileId}.${kode}`);
 }
 
-// core/functions/vault/kebijakan.ts
+// ../core/functions/vault/kebijakan.ts
 var ANGKA = ["maks_salah_pin", "kunci_menit", "sesi_hari", "kode_reset_menit", "kode_reset_maks_salah"];
 function uraiKebijakan(v) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return { ok: false, bidang: "keamanan" };
@@ -99,7 +99,7 @@ function uraiKebijakan(v) {
   return { ok: true, kebijakan: o };
 }
 
-// core/functions/vault/logic.ts
+// ../core/functions/vault/logic.ts
 var ok = (x = {}) => ({ ok: true, ...x });
 var gagal = (error, x = {}) => ({ ok: false, error, ...x });
 var RE_USERNAME = /^[A-Za-z0-9_.-]{3,32}$/;
@@ -321,7 +321,7 @@ async function handle(action, body, d) {
   }
 }
 
-// core/functions/vault/repo_supabase.ts
+// ../core/functions/vault/repo_supabase.ts
 var KOLOM_PROFIL = "id, username, role, bio, avatar_url, dibuat";
 function ambil(r, konteks) {
   if (r.error) throw new Error(`${konteks}: ${r.error.message}`);
@@ -414,7 +414,7 @@ function repoSupabase(db) {
   };
 }
 
-// core/functions/_bersama/http.ts
+// ../core/functions/_bersama/http.ts
 var MAKS_BADAN = 16 * 1024;
 function daftarAsal(nilai) {
   return (nilai ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -460,7 +460,7 @@ function statusDari(res) {
   return res.ok ? 200 : STATUS_GALAT[res.error ?? ""] ?? 400;
 }
 
-// core/functions/_bersama/env.ts
+// ../core/functions/_bersama/env.ts
 function ambilKunciServer(baca) {
   const baru = baca("SUPABASE_SECRET_KEYS");
   if (baru) {
@@ -474,7 +474,7 @@ function ambilKunciServer(baca) {
   return baca("SUPABASE_SERVICE_ROLE_KEY") || null;
 }
 
-// core/functions/vault/index.ts
+// ../core/functions/vault/index.ts
 var MIN_RAHASIA = 32;
 var asal = daftarAsal(Deno.env.get("ALLOWED_ORIGINS"));
 Deno.serve(async (req) => {
