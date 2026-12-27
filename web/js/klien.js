@@ -129,15 +129,16 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
     komentar: async (contributionId, isi) => panggil("aksi", "komentar", bersesi({ contribution_id: contributionId, isi })),
     reaksi: async (kontenId, tipe) => panggil("aksi", "reaksi", bersesi({ jenis: "aksi", konten_id: kontenId, tipe })),
 
-    async bacaFeed({ batas = 20, sebelum = null } = {}) {
+    async bacaFeed({ batas = 20, sebelum = null, profil = null } = {}) {
       if (!Number.isInteger(batas) || batas < 1 || batas > 50) throw new GalatKlien("id_tidak_valid");
       let jalur = `contributions?select=id,profile_id,pilar_aksi,judul_aksi,deskripsi_proses,media_url,sruput_count,cangkul_count,dibuat&order=dibuat.desc&limit=${batas}`;
       if (sebelum) jalur += `&dibuat=lt.${encodeURIComponent(sebelum)}`;
+      if (profil && RE_UUID.test(profil)) jalur += `&profile_id=eq.${profil}`;
       const baris = await baca(jalur);
       return penulis(Array.isArray(baris) ? baris : []);
     },
     async bacaWarga() {
-      const baris = await baca("profil_publik?select=id,username,avatar_url&limit=1000");
+      const baris = await baca("profil_publik?select=id,username,bio,avatar_url&limit=1000");
       return Array.isArray(baris) ? baris : [];
     },
     async bacaKomentar(contributionId) {

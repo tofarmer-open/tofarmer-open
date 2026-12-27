@@ -12,6 +12,7 @@ export async function mulai(dok, klien, opsi = {}) {
   function gambarMenu() {
     const s = klien.sesi();
     menu.replaceChildren();
+    if (halamanProfil) return;
     if (postBox) return gambarAkun(s);
     if (s) {
       menu.append(el(dok, "a", { kelas: "tombol", href: "kirim.html" }, "Kirim aksi"));
@@ -26,6 +27,30 @@ export async function mulai(dok, klien, opsi = {}) {
   // Beranda utama: akun dan kotak posting menyatu seperti versi live.
   const postBox = dok.getElementById("postBox");
   const pindah = opsi.ke || ((u) => dok.defaultView.location.assign(u));
+  // Halaman profil: milik sendiri, atau milik warga lain lewat ?u=nama.
+  const halamanProfil = dok.getElementById("profile");
+  let pemilik = null;
+  function gambarProfil() {
+    const s = klien.sesi();
+    const nama = new URLSearchParams(dok.defaultView.location.search).get("u");
+    pemilik = warga.find((w) => (nama ? w.username.toLowerCase() === nama.toLowerCase() : w.id === s?.profile.id)) || null;
+    dok.getElementById("profileWorkspace").classList.toggle("sembunyi", !s || s.profile.id !== pemilik?.id);
+    if (!pemilik) {
+      halamanProfil.replaceChildren(el(dok, "div", { kelas: "card" }, nama ? "Profil tidak ditemukan di ladang ini" : "🌿 Silakan masuk dulu atau gunakan tautan profil yang valid.",
+        nama ? null : el(dok, "a", { kelas: "back-btn", href: "masuk.html" }, "MASUK / DAFTAR")));
+      return;
+    }
+    dok.title = "@" + pemilik.username + " | Profil";
+    const angka = (t) => el(dok, "div", { kelas: "card stat" }, el(dok, "small", {}, t), el(dok, "div", {}, "Belum tersedia"));
+    const f = foto(pemilik, 110); f.className = "bulat foto-profil";
+    halamanProfil.replaceChildren(el(dok, "div", { kelas: "card" }, f,
+      el(dok, "h2", {}, "@" + pemilik.username),
+      pemilik.bio ? el(dok, "p", { kelas: "bio" }, pemilik.bio) : null,
+      el(dok, "div", { kelas: "grid-stats" }, angka("XP"), angka("TOF")),
+      el(dok, "div", { kelas: "pangkat" }, "Pangkat & level: belum tersedia"),
+      el(dok, "div", { kelas: "karya" }, el(dok, "h3", {}, "🎓 Karya"), el(dok, "p", { kelas: "belum" }, "Ilmu Baku & Pending: belum tersedia"))));
+  }
+
   function gambarAkun(s) {
     const chip = (t) => el(dok, "div", { kelas: "chip" }, t);
     dok.getElementById("profileInfo").replaceChildren(
@@ -50,9 +75,11 @@ export async function mulai(dok, klien, opsi = {}) {
   async function muatWarga() {
     if (!postBox || !klien.bacaWarga) return;
     try { warga = await klien.bacaWarga(); } catch { return; }
-    dok.getElementById("jumlah-warga").textContent = "Total-" + warga.length;
-    dok.getElementById("avatarStack").replaceChildren(...warga.slice(0, 16).map((w) => { const f = foto(w, 28); f.className = "avatar-item"; return f; }));
-    if (klien.sesi()) gambarMenu();
+    const jumlah = dok.getElementById("jumlah-warga");
+    if (jumlah) jumlah.textContent = "Total-" + warga.length;
+    dok.getElementById("avatarStack")?.replaceChildren(...warga.slice(0, 16).map((w) => { const f = foto(w, 28); f.className = "avatar-item"; return f; }));
+    if (halamanProfil) gambarProfil();
+    else if (klien.sesi()) gambarMenu();
   }
 
   // Menata kartu agar seperti postingan versi live: foto, @nama, tanggal, isi, lalu reaksi.
@@ -128,7 +155,7 @@ export async function mulai(dok, klien, opsi = {}) {
     lagi.disabled = true;
     if (awal) gambarMenu();
     try {
-      const baris = await klien.bacaFeed({ batas: BATAS, sebelum: awal ? null : terakhir });
+      const baris = await (halamanProfil && !pemilik ? Promise.resolve([]) : klien.bacaFeed({ batas: BATAS, sebelum: awal ? null : terakhir, profil: pemilik?.id }));
       if (awal) { daftar.replaceChildren(); tampilPesan(dok, pesan, ""); }
       for (const a of baris) daftar.append(kartu(a));
       if (baris.length) terakhir = baris[baris.length - 1].dibuat;

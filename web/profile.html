@@ -1,13 +1,35 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-tema-default="terang">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Profil</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <title>Profil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/utama.css">
+  <link rel="stylesheet" href="css/profil.css">
+  <script type="module" src="js/halaman-beranda.js"></script>
+  <script type="module" src="js/sambung.js"></script>
 </head>
 <body>
-<h1>Profil</h1>
-<p>Halaman ini belum dipindahkan ke ToFarmer Open.</p>
-<p><a href="index.html">Kembali ke beranda</a></p>
+<div class="container">
+<div class="topbar"><a href="index-utama.html" class="back-btn">← Kembali</a><div class="page-title">👤 Profile ToFarmer</div></div>
+<div id="profile"><div class="card">🌿 Loading profile...</div></div>
+<div id="profileWorkspace" class="sembunyi">
+<div class="card">
+<div class="aksi-ruang"><button type="button" disabled>Top Up (belum tersedia)</button><button type="button" disabled>Dashboard (belum tersedia)</button></div>
+<h4>🌿 Ruang Karya Saya</h4>
+<label for="postBox" class="tersembunyi">Ruang karya</label>
+<textarea id="postBox" placeholder="Apa ide, progres, atau eksperimen hari ini?"></textarea>
+<div class="foto">📷 Foto <span class="belum">(belum tersedia)</span></div>
+<button type="button" id="tombol-posting">🌱 TANAM KARYA</button>
+</div>
+</div>
+<span id="menu" class="sembunyi"></span>
+<span id="nama-situs" class="sembunyi"></span>
+<div id="pesan" aria-live="polite"></div>
+<div id="daftar-aksi"></div>
+<p><button type="button" id="muat-lagi" class="sembunyi">Muat lebih banyak</button></p>
+</div>
 </body>
 </html>
