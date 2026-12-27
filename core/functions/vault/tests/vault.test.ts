@@ -289,3 +289,8 @@ test("aksi tidak dikenal ditolak", async () => {
   assert.equal(((await s.aksi("hapus_semua", {})) as { error: string }).error, "aksi_tidak_dikenal");
   assert.equal(((await handle(undefined, {}, s.d)) as { error: string }).error, "aksi_tidak_dikenal");
 });
+
+test("avatar_unggah menolak permintaan tanpa sesi", async () => {
+  const r = await handle("avatar_unggah", { data: "/9j/AAAA" }, { repo: {} } as never);
+  assert.equal(r.ok, false);
+});

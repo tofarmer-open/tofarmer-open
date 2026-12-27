@@ -315,3 +315,7 @@ textarea#profilePostBox {
 .aksi-ruang button, #tombol-posting { margin:8px 0 0; font-size:11px; }
 .aksi-ruang button:disabled { opacity:.55; cursor:default; }
 .sembunyi { display:none; }
+.atur summary { font-weight:700; color:#2f6f4e; cursor:pointer; }
+.atur label { display:block; margin-top:14px; font-size:12px; color:#6f7f76; }
+.atur input, .atur textarea { width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:12px; font:inherit; font-size:13px; }
+.atur button { margin:8px 0 0; font-size:11px; }

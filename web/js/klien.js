@@ -123,6 +123,13 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
     check: async (username) => (await panggil("vault", "check", { username })).exists === true,
     daftar: (username, pin) => masuk("daftar", username, pin),
     login: (username, pin) => masuk("login", username, pin),
+    ubahBio: async (bio) => panggil("vault", "profil_ubah", bersesi({ bio })),
+    unggahAvatar: async (data) => panggil("vault", "avatar_unggah", bersesi({ data })),
+    gantiPin: async (pinLama, pinBaru) => {
+      const r = await panggil("vault", "ganti_pin", bersesi({ pin_lama: pinLama, pin_baru: pinBaru }));
+      if (r.session) simpan({ profile: sesi().profile, token: r.session.token, exp: r.session.exp });
+    },
+    bacaKarya: async (id) => (RE_UUID.test(id) ? baca(`ilmu?select=judul,tahap&pembuat_id=eq.${id}&order=dibuat.desc&limit=50`) : []),
     // Semua metode async: galat (termasuk belum masuk) selalu berupa promise yang ditolak.
     kirimAksi: async (b) => panggil("aksi", "kirim", bersesi({ pilar_aksi: b.pilar_aksi, judul_aksi: b.judul_aksi, deskripsi_proses: b.deskripsi_proses, media_url: b.media_url || null })),
     hapusAksi: async (id) => panggil("aksi", "hapus", bersesi({ id })),

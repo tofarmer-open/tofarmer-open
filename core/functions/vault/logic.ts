@@ -124,6 +124,20 @@ export async function handle(action: unknown, body: Badan, d: Deps): Promise<Res
       return ok({ profile: profilAman(a.profil) });
     }
 
+    // Foto profil: JPEG kecil (sudah diperkecil di browser) disimpan ke Storage, alamatnya ditulis ke profil.
+    case "avatar_unggah": {
+      const a = await autentikasi(body, d);
+      if ("gagal" in a) return a.gagal;
+      const data = body.data;
+      // Diawali "/9j/" = tanda berkas JPEG dalam base64.
+      if (typeof data !== "string" || data.length > 14000 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(data)) return gagal("avatar_tidak_valid");
+      const unggah = (d as Deps & { unggahAvatar?: (id: string, isi: Uint8Array) => Promise<string> }).unggahAvatar;
+      if (!unggah) return gagal("aksi_tidak_dikenal");
+      const url = await unggah(a.profil.id, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+      const profil = await d.repo.ubahProfil(a.profil.id, { avatar_url: url });
+      return ok({ profile: profilAman(profil) });
+    }
+
     case "ganti_pin": {
       const m = await muatKebijakan(d);
       if ("gagal" in m) return m.gagal;

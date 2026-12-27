@@ -26,7 +26,19 @@ Deno.serve(async (req) => {
     const { action, ...badan } = b.badan;
 
     const db = createClient(url, kunciServer, { auth: { persistSession: false, autoRefreshToken: false } });
-    const res = await handle(action, badan, { repo: repoSupabase(db), pepper, sesiKunci, now: () => Date.now() });
+    // Bucket "avatar" dibuat otomatis saat unggahan pertama, jadi pemasang tidak perlu langkah tambahan.
+    const unggahAvatar = async (id: string, isi: Uint8Array) => {
+      const kirim = () => db.storage.from("avatar").upload(`${id}.jpg`, isi, { contentType: "image/jpeg", upsert: true });
+      let { error } = await kirim();
+      if (error) {
+        await db.storage.createBucket("avatar", { public: true });
+        ({ error } = await kirim());
+      }
+      if (error) throw new Error("unggah avatar gagal");
+      return `${db.storage.from("avatar").getPublicUrl(`${id}.jpg`).data.publicUrl}?v=${Date.now()}`;
+    };
+    const deps = { repo: repoSupabase(db), pepper, sesiKunci, now: () => Date.now(), unggahAvatar };
+    const res = await handle(action, badan, deps);
     return jawab(req, asal, statusDari(res), res);
   } catch (e) {
     console.error("vault:", e instanceof Error ? e.message : "galat tak dikenal"); // tidak mencetak isi permintaan

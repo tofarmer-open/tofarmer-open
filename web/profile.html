@@ -24,6 +24,17 @@
 <div class="foto">📷 Foto <span class="belum">(belum tersedia)</span></div>
 <button type="button" id="tombol-posting">🌱 TANAM KARYA</button>
 </div>
+<details class="card atur">
+<summary>⚙️ Pengaturan Profil</summary>
+<label for="berkas-foto">Foto profil</label><input type="file" id="berkas-foto" accept="image/*">
+<button type="button" id="simpan-foto">Ganti Foto</button>
+<label for="isi-bio">Bio</label><textarea id="isi-bio" maxlength="500"></textarea>
+<button type="button" id="simpan-bio">Simpan Bio</button>
+<label for="pin-lama">PIN lama</label><input id="pin-lama" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<label for="pin-baru">PIN baru</label><input id="pin-baru" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<button type="button" id="simpan-pin">Ganti PIN</button>
+<div id="pesan-atur" aria-live="polite"></div>
+</details>
 </div>
 <span id="menu" class="sembunyi"></span>
 <span id="nama-situs" class="sembunyi"></span>
@@ -31,5 +42,6 @@
 <div id="daftar-aksi"></div>
 <p><button type="button" id="muat-lagi" class="sembunyi">Muat lebih banyak</button></p>
 </div>
+<script type="module" src="js/halaman-profil.js"></script>
 </body>
 </html>
