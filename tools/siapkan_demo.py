@@ -77,7 +77,7 @@ def siapkan(keluar, url, kunci, nama="", tema="otomatis"):
     open(os.path.join(keluar, ".nojekyll"), "w").close()
     open(os.path.join(keluar, "README.md"), "w", encoding="utf-8").write(
         "# Demo\n\nHalaman percobaan untuk proyek ToFarmer Open. Berisi hanya berkas halaman web statis. "
-        "Bukan sistem produksi; data bisa dihapus sewaktu-waktu. Kode ini belum berlisensi (semua hak dilindungi) sampai lisensi diputuskan.\n"
+        "Bukan sistem produksi; data bisa dihapus sewaktu-waktu. Lisensi kode: GNU GPL-3.0-only.\n"
     )
     return url
 
