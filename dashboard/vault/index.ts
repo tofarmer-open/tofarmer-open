@@ -201,6 +201,18 @@ async function handle(action, body, d) {
       if ("gagal" in a) return a.gagal;
       return ok({ profile: profilAman(a.profil) });
     }
+    // Foto profil: JPEG kecil (sudah diperkecil di browser) disimpan ke Storage, alamatnya ditulis ke profil.
+    case "avatar_unggah": {
+      const a = await autentikasi(body, d);
+      if ("gagal" in a) return a.gagal;
+      const data = body.data;
+      if (typeof data !== "string" || data.length > 14e3 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(data)) return gagal("avatar_tidak_valid");
+      const unggah = d.unggahAvatar;
+      if (!unggah) return gagal("aksi_tidak_dikenal");
+      const url = await unggah(a.profil.id, Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+      const profil = await d.repo.ubahProfil(a.profil.id, { avatar_url: url });
+      return ok({ profile: profilAman(profil) });
+    }
     case "ganti_pin": {
       const m = await muatKebijakan(d);
       if ("gagal" in m) return m.gagal;
@@ -481,7 +493,18 @@ Deno.serve(async (req) => {
     if ("galat" in b) return b.galat;
     const { action, ...badan } = b.badan;
     const db = createClient(url, kunciServer, { auth: { persistSession: false, autoRefreshToken: false } });
-    const res = await handle(action, badan, { repo: repoSupabase(db), pepper, sesiKunci, now: () => Date.now() });
+    const unggahAvatar = async (id, isi) => {
+      const kirim = () => db.storage.from("avatar").upload(`${id}.jpg`, isi, { contentType: "image/jpeg", upsert: true });
+      let { error } = await kirim();
+      if (error) {
+        await db.storage.createBucket("avatar", { public: true });
+        ({ error } = await kirim());
+      }
+      if (error) throw new Error("unggah avatar gagal");
+      return `${db.storage.from("avatar").getPublicUrl(`${id}.jpg`).data.publicUrl}?v=${Date.now()}`;
+    };
+    const deps = { repo: repoSupabase(db), pepper, sesiKunci, now: () => Date.now(), unggahAvatar };
+    const res = await handle(action, badan, deps);
     return jawab(req, asal, statusDari(res), res);
   } catch (e) {
     console.error("vault:", e instanceof Error ? e.message : "galat tak dikenal");

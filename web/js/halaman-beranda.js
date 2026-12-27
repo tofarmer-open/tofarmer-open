@@ -1,4 +1,5 @@
 import { jalankan } from "./halaman-umum.js";
+import { perkecil } from "./foto.js";
 import { el, kartuAksi, tampilPesan, pesanDari, urlHttps } from "./tampilan.js";
 
 const BATAS = 10;
@@ -48,7 +49,14 @@ export async function mulai(dok, klien, opsi = {}) {
       pemilik.bio ? el(dok, "p", { kelas: "bio" }, pemilik.bio) : null,
       el(dok, "div", { kelas: "grid-stats" }, angka("XP"), angka("TOF")),
       el(dok, "div", { kelas: "pangkat" }, "Pangkat & level: belum tersedia"),
-      el(dok, "div", { kelas: "karya" }, el(dok, "h3", {}, "🎓 Karya"), el(dok, "p", { kelas: "belum" }, "Ilmu Baku & Pending: belum tersedia"))));
+      el(dok, "div", { kelas: "karya" }, el(dok, "h3", {}, "🎓 Karya"), el(dok, "p", { kelas: "belum", id: "daftar-karya" }, "Belum ada karya ilmu."))));
+    const bio = dok.getElementById("isi-bio");
+    if (bio) bio.value = pemilik.bio || "";
+    const nm = dok.getElementById("isi-username");
+    if (nm) nm.value = pemilik.username;
+    klien.bacaKarya?.(pemilik.id).then((k) => {
+      if (k.length) dok.getElementById("daftar-karya").replaceChildren(...k.map((i) => el(dok, "div", {}, "📜 " + i.judul + " (" + i.tahap + ")")));
+    }).catch(() => {});
   }
 
   function gambarAkun(s) {
@@ -59,6 +67,23 @@ export async function mulai(dok, klien, opsi = {}) {
           el(dok, "div", { kelas: "user" }, s ? "@" + s.profile.username.toUpperCase() : "@guest · 🌱 BELUM LOGIN"),
           el(dok, "div", { kelas: "baris" }, chip("XP: belum tersedia"), chip("TOF: belum tersedia")),
           s ? el(dok, "a", { kelas: "lihat-profil", href: "profile.html" }, "👤 Lihat Profil") : null)));
+    if (s && klien.unggahAvatar) {
+      const pilih = el(dok, "input", { type: "file", id: "avatarInput", accept: "image/*", kelas: "sembunyi" });
+      pilih.addEventListener("change", async () => {
+        if (!pilih.files[0]) return;
+        try {
+          await klien.unggahAvatar(await perkecil(pilih.files[0]));
+          await muatWarga();
+          await muat(true);
+        } catch (e) {
+          onPesan(pesanDari(e), true);
+        }
+      });
+      const bungkus = el(dok, "div", { kelas: "foto-bungkus" });
+      const gambar = dok.querySelector("#profileInfo img");
+      gambar.replaceWith(bungkus);
+      bungkus.append(gambar, el(dok, "label", { for: "avatarInput", kelas: "pensil", title: "Ganti foto" }, "✏️"), pilih);
+    }
     if (!s) return menu.append(el(dok, "a", { kelas: "tombol", href: "masuk.html" }, "🔑 MASUK / DAFTAR 🌿"));
     const keluar = el(dok, "button", { type: "button", id: "tombol-keluar" }, "🚪 LOGOUT");
     keluar.addEventListener("click", () => {
