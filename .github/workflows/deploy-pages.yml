@@ -33,11 +33,14 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # Nomor demo hanya berlaku di repo asal; salinan repo mengisi variabel WHATSAPP_ADMIN sendiri.
+          WHATSAPP_ADMIN: ${{ vars.WHATSAPP_ADMIN || (github.repository == 'tofarmer-open/tofarmer-open' && '6285228028131') || '' }}
+          KEBIJAKAN_BERANDA: ${{ vars.KEBIJAKAN_BERANDA }}
         run: |
           node --input-type=module <<'NODE'
           import { writeFileSync } from "node:fs";
 
-          const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+          const { SUPABASE_URL, SUPABASE_ANON_KEY, WHATSAPP_ADMIN, KEBIJAKAN_BERANDA } = process.env;
 
           if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
             throw new Error("GitHub Secrets Supabase belum lengkap.");
@@ -48,7 +51,9 @@ jobs:
             anonKey: SUPABASE_ANON_KEY,
             fungsi: { vault: "vault", aksi: "aksi" },
             namaKomunitas: "ToFarmer",
-            tema: "otomatis"
+            tema: "otomatis",
+            whatsappAdmin: WHATSAPP_ADMIN || "",
+            ...JSON.parse(KEBIJAKAN_BERANDA || "{}")
           };
 
           writeFileSync(

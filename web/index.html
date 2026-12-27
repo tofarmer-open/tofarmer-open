@@ -11,7 +11,6 @@
   <meta name="description" content="Celengan receh bersama. Tanpa ribet. Kalau ada hasil, ada kejutan paket nyata buat dapur." />
   <meta property="og:title" content="ToFarmer — Celengan Receh & Sensasi Paket Bulanan" />
   <meta property="og:description" content="Celengan receh bersama. Kalau ada hasil, ada kejutan paket nyata buat dapur." />
-  <meta property="og:image" content="https://afpzddwuikvwsedzgsee.supabase.co/storage/v1/object/public/profile-posts/tofarmer-kecil.png" />
   <meta property="og:type" content="website" />
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -125,7 +124,7 @@
   <section class="hero">
     <span class="hero-badge">📦 SANTAI TANPA RIBET</span>
     <h1>Nanam-nanam , catat-catat atau sekedar ngobrol sambil usaha bareng. Siapa tahu bulan ini ada paket kejutan buat dapur.</h1>
-    <p>Tanpa beban belajar rumit. Modal dikelola hati-hati dan dicatat terbuka; hasil bulanan tidak dijamin. Kalau ada hasil, 1% disisihkan jadi paket dapur lewat kocokan: minyak goreng, gula, kopi, teh, hingga beras.</p>
+    <p>Tanpa beban belajar rumit. Modal dikelola hati-hati dan dicatat terbuka; hasil bulanan tidak dijamin. Kalau ada hasil, <span data-persen>sebagian</span> disisihkan jadi paket dapur lewat kocokan: minyak goreng, gula, kopi, teh, hingga beras.</p>
   </section>
 
   <!-- KARTU CELENGAN & TANGGA FASE -->
@@ -137,9 +136,9 @@
         <div class="stat-sub">Total aset ekosistem</div>
       </div>
       <div class="stat-box">
-        <span class="stat-label">Kocokan 1% Profit Bulanan</span>
+        <span class="stat-label">Kocokan <span data-persen></span> Profit Bulanan</span>
         <div class="stat-val" id="paketBulanIni">...</div>
-        <div class="stat-sub">Diambil dari 1% profit bulanan (bukan modal)</div>
+        <div class="stat-sub">Diambil dari <span data-persen>sebagian</span> profit bulanan (bukan modal)</div>
       </div>
     </div>
 
@@ -245,22 +244,13 @@
 <script type="module" src="js/sambung.js"></script>
 <!-- PWA: manifest dan tof-install menyusul setelah modulnya dipindahkan -->
 <script>
-  const WALLET_DIKECUALIKAN = "R6QSHNSCY4HBQBH4UTSBJOJZTQTHCHW4IDQVXRVKR7EAQ2IDU7MSYCST5I";
-
-  // Target fase disamakan dengan updateFaseProgress() di app.js
-  const FASE = [
-    { target: 10,     paket: "Pulsa / Kuota" },
-    { target: 500,    paket: "Teh / Kopi Sachet" },
-    { target: 1000,   paket: "Minyak Goreng / Gula" },
-    { target: 3000,   paket: "Kopi, Gula & Teh" },
-    { target: 10000,  paket: "Beras 5 Kg + Kopi" },
-    { target: 30000,  paket: "Beras + Paket Dapur" },
-    { target: 100000, paket: "Beras + Paket Dapur" }
-  ];
+    // Target fase dan dompet yang dikecualikan berasal dari config.js (lewat js/sambung.js)
   const angka = n => n.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 
   // Kartu fase: yang sudah lulus + satu yang sedang dikejar. Kartu bertambah saat fase baru terbuka.
   function gambarFase(tof) {
+    const FASE = window.faseKomunitas || [];
+    if (!FASE.length) { document.getElementById("paketBulanIni").textContent = "Segera dibuka"; return; }
     let aktif = FASE.findIndex(f => tof < f.target);
     const tamat = aktif === -1;
     if (tamat) aktif = FASE.length - 1;
@@ -286,7 +276,7 @@
 
   function tampilkanAset(profiles) {
     const total = profiles.reduce((sum, u) =>
-      u.id === WALLET_DIKECUALIKAN ? sum : sum + (Number(u.saldo_tof) || 0), 0);
+      u.id === window.walletDikecualikan ? sum : sum + (Number(u.saldo_tof) || 0), 0);
     if (total <= 0) return;
     document.getElementById("totalAsset").textContent = angka(total) + " TOF";
     gambarFase(total);
