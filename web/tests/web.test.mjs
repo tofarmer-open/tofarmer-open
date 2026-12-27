@@ -292,7 +292,7 @@ test("beranda (belum masuk): memuat aksi, tombol reaksi nonaktif, tautan masuk",
   assert.equal(dok.getElementById("nama-situs").textContent, "Kebun Uji");
   assert.equal(dok.querySelectorAll("article").length, 2);
   assert.match(dok.querySelector("article").textContent, /Tanam jagung/);
-  assert.match(dok.querySelector("article").textContent, /1 jam lalu/);
+  assert.match(dok.querySelector("#daftar-aksi article .penulis").textContent, /^@/);
   assert.ok([...dok.querySelectorAll("[data-reaksi]")].every((b) => b.disabled));
   assert.equal(dok.querySelector("#menu a").getAttribute("href"), "masuk.html");
   assert.equal(dok.querySelector("[data-hapus]"), null);
@@ -311,7 +311,7 @@ test("beranda: isi buatan pengguna tidak pernah menjadi elemen (XSS)", async () 
   dok.querySelector("[data-komentar]").click();
   await tunggu();
   const daftar = dok.getElementById("daftar-aksi");
-  assert.equal(daftar.querySelectorAll("img, script, b, svg, iframe, a[href^=javascript]").length, 0);
+  assert.equal(daftar.querySelectorAll("img:not(.bulat), script, b, svg, iframe, a[href^=javascript]").length, 0);
   assert.equal(win.pwned, undefined);
   assert.ok(daftar.textContent.includes("<img src=x onerror=alert(1)>"), "tampil sebagai teks");
   assert.ok(daftar.textContent.includes("<svg onload=alert(2)>"));
@@ -322,7 +322,7 @@ test("beranda: gambar hanya dari https, dengan atribut aman", async () => {
   const { klien } = siapkanKlien(ruteFeed([aksiContoh({ media_url: "https://contoh.id/a.jpg" }), aksiContoh({ id: 2, media_url: "http://contoh.id/b.jpg" }), aksiContoh({ id: 3, media_url: "data:image/png;base64,AAAA" })]));
   const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, klien, { config: CONFIG });
-  const gambar = dok.querySelectorAll("img");
+  const gambar = dok.querySelectorAll("#daftar-aksi img:not(.bulat)");
   assert.equal(gambar.length, 1);
   assert.equal(gambar[0].getAttribute("src"), "https://contoh.id/a.jpg");
   assert.equal(gambar[0].getAttribute("referrerpolicy"), "no-referrer");
@@ -340,7 +340,7 @@ test("beranda (masuk): reaksi mengirim identitas dari sesi; hapus hanya pada aks
   await mulaiBeranda(dok, s.klien, { config: CONFIG, ke: (u) => { tujuan = u; } });
   assert.equal(dok.querySelectorAll("[data-hapus]").length, 1, "hanya satu aksi milik sendiri");
   assert.equal(dok.querySelector("article[data-aksi='2'] [data-hapus]"), null);
-  assert.match(dok.getElementById("menu").textContent, /Kirim aksi/);
+  assert.match(dok.getElementById("menu").textContent, /LOGOUT/);
   dok.querySelector("article[data-aksi='2'] [data-reaksi=cangkul]").click();
   await tunggu();
   const r = s.panggilan.find((c) => c.badan?.action === "reaksi");
@@ -348,7 +348,7 @@ test("beranda (masuk): reaksi mengirim identitas dari sesi; hapus hanya pada aks
   dok.querySelector("[data-hapus]").click();
   await tunggu();
   assert.deepEqual(s.panggilan.find((c) => c.badan?.action === "hapus").badan, { action: "hapus", id: 1, profile_id: P1, token: TOKEN });
-  dok.getElementById("tombol-keluar").click();
+  dok.defaultView.confirm = () => true; dok.getElementById("tombol-keluar").click();
   assert.equal(s.klien.sesi(), null);
   assert.equal(tujuan, "index.html");
 });
@@ -384,7 +384,7 @@ test("beranda: sesi berakhir saat beraksi menampilkan pesan dan kembali ke tampi
   assert.match(dok.getElementById("pesan").textContent, /masuk lagi/i);
   assert.equal(s.klien.sesi(), null);
   assert.ok([...dok.querySelectorAll("[data-reaksi]")].every((b) => b.disabled), "tombol reaksi dinonaktifkan setelah muat ulang");
-  assert.match(dok.getElementById("menu").textContent, /Masuk atau daftar/, "menu kembali ke tampilan tamu");
+  assert.match(dok.getElementById("menu").textContent, /MASUK \/ DAFTAR/, "menu kembali ke tampilan tamu");
   assert.equal(dok.getElementById("tombol-keluar"), null);
 });
 
@@ -427,7 +427,7 @@ test("masuk: validasi sisi klien mencegah permintaan; login berhasil mengalihkan
   assert.equal(s.panggilan.length, 0, "masukan tidak valid tidak dikirim");
   kirim("form-login", { username: " ani ", pin: "123456" }); await tunggu();
   assert.deepEqual(s.panggilan[0].badan, { action: "login", username: "ani", pin: "123456" });
-  assert.equal(tujuan, "index.html");
+  assert.equal(tujuan, "index-utama.html");
   assert.equal(s.klien.sesi().profile.username, "ani");
 });
 
@@ -491,4 +491,11 @@ test("kirim: galat server ditampilkan dan tombol aktif kembali", async () => {
   form.elements.judul.value = "x"; form.dispatchEvent(new win.Event("submit", { cancelable: true })); await tunggu();
   assert.match(dok.getElementById("pesan").textContent, /Judul wajib/);
   assert.equal(form.querySelector("button[type=submit]").disabled, false);
+});
+
+test("beranda utama: akun menyatu di kartu dan posting langsung lewat pilihan pilar", async () => {
+  const dok = halaman("index-utama.html").window.document;
+  assert.ok(dok.querySelector("#walletCard #menu"));
+  assert.ok(dok.getElementById("tombol-posting"));
+  assert.equal(dok.querySelector("nav #menu"), null);
 });

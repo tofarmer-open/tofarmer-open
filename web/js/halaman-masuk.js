@@ -21,7 +21,7 @@ export async function mulai(dok, klien, opsi = {}) {
       tombol.disabled = true;
       try {
         await aksi(nilai);
-        ke("index.html");
+        ke("index-utama.html");
       } catch (e) {
         tampilPesan(dok, pesan, pesanDari(e), true);
         tombol.disabled = false;

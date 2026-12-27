@@ -136,6 +136,10 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
       const baris = await baca(jalur);
       return penulis(Array.isArray(baris) ? baris : []);
     },
+    async bacaWarga() {
+      const baris = await baca("profil_publik?select=id,username,avatar_url&limit=1000");
+      return Array.isArray(baris) ? baris : [];
+    },
     async bacaKomentar(contributionId) {
       if (!Number.isInteger(contributionId) || contributionId < 1) throw new GalatKlien("id_tidak_valid");
       const baris = await baca(`comments?select=id,profile_id,isi,dibuat&contribution_id=eq.${contributionId}&order=dibuat.asc&limit=100`);
