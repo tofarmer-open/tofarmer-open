@@ -1,6 +1,6 @@
 # Memasang di Supabase lewat Dashboard (tanpa terminal)
 
-Untuk proyek percobaan. Semua dilakukan di browser. **Status:** SQL, bundel fungsi, dan klien web sudah diuji di lingkungan penyusun; urutan di Dashboard ini **belum dicoba di Supabase sungguhan**, jadi label menu bisa sedikit berbeda dari yang tertulis. Catat bagian yang berbeda atau gagal.
+Untuk proyek percobaan. Semua dilakukan di browser. **Status:** urutan inti (SQL, fungsi `vault` dan `aksi`, daftar, kirim aksi, reaksi, komentar) sudah dicoba di Supabase sungguhan dan berjalan (27 Desember 2026, uji lokal). Label menu Dashboard bisa berubah; catat bagian yang berbeda atau gagal.
 
 Jangan menempelkan kata sandi database, kunci secret, `SESI_KUNCI`, atau `PIN_PEPPER` ke chat atau repo. Pesan galat saja sudah cukup untuk meminta bantuan.
 
@@ -45,7 +45,7 @@ Jangan menempelkan kata sandi database, kunci secret, `SESI_KUNCI`, atau `PIN_PE
 13. Jalankan `python3 -m http.server -d web 8080` dan buka `http://localhost:8080`. Untuk menguji lewat alamat `github.io` sungguhan, lihat [DEMO_GITHUB_PAGES.md](DEMO_GITHUB_PAGES.md).
 
 ## E. Mencoba
-14. **Masuk atau daftar**: daftar dengan nama dan PIN 6 digit. Setelah masuk, **Kirim aksi**, lalu kembali ke beranda: beri **Sruput** atau **Cangkul** dan **Komentar**.
+14. Buka `http://localhost:8080/masuk.html` dan daftar dengan nama dan PIN 6 digit. Lalu buka `/kirim.html` untuk mengirim aksi, dan `/index-utama.html` untuk memberi **Sruput** atau **Cangkul** dan **Komentar**. (`index.html` adalah halaman depan; feed Core ada di `index-utama.html`.)
 15. Angkat diri sendiri menjadi admin (SQL Editor), ganti `nama` dengan nama penggunamu:
     ```sql
     update public.profiles set role = 'admin' where lower(username) = lower('nama');

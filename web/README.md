@@ -1,8 +1,8 @@
 # Klien web Core
 
-Tiga halaman tanpa build dan tanpa dependensi runtime: `masuk.html` (login dan daftar), `index.html` (beranda: aksi publik, reaksi, komentar), `kirim.html` (kirim aksi). Tema Menoreh Twilight Agritech, versi terang dan gelap (mengikuti sistem; dapat dipilih lewat tombol Tema).
+Klien tanpa build. `index.html` (halaman depan komunitas), `index-utama.html` (feed: aksi publik, reaksi, komentar), `masuk.html` (login dan daftar), `kirim.html` (kirim aksi). Tema Menoreh Twilight Agritech, versi terang dan gelap (mengikuti sistem; dapat dipilih lewat tombol Tema).
 
-**Status:** logika klien dan ketiga halaman lulus 24 uji (jsdom), termasuk uji XSS dan kontras warna. **Belum dicoba di browser sungguhan terhadap backend Supabase yang hidup.** Uji pertama itu dilakukan saat repo dipasang pada proyek percobaan.
+**Status:** 25 uji (jsdom) lulus; daftar, kirim aksi, reaksi, dan komentar sudah dicoba di browser terhadap Supabase sungguhan (uji lokal). `tube.html`, `profile.html`, `desa-tof-isoteri.html`, dan halaman di `html/` masih halaman sementara. Halaman depan belum menampilkan angka aset pada backend Core, dan memakai gaya inline tanpa Content-Security-Policy.
 
 ## Menjalankan
 1. Pasang backend: migrasi `core/sql/0001` sampai `0009`, isi `app_settings.keamanan` (lihat `core/functions/vault/README.md`), lalu deploy fungsi `vault` dan `aksi`. Tambahkan asal halaman ke rahasia `ALLOWED_ORIGINS`, misalnya `http://localhost:8080`.
