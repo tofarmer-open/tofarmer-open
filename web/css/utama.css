@@ -526,3 +526,22 @@ nav { align-items:center; flex-wrap:wrap; }
 /* Tombol akun seperti live: MASUK gradasi, LOGOUT hijau */
 #menu a.tombol, #menu button { margin-top:10px; width:45%; padding:10px; background:linear-gradient(90deg,#4caf7a,#c9a227); border:none; border-radius:12px; font-weight:bold; cursor:pointer; color:white; transition:0.2s; display:block; }
 #menu button { background:#4caf7a; }
+
+/* Penyamaan dengan versi live */
+#postBox { width: 100%; min-height: 120px; padding: 16px; border-radius: 16px; /* GANTI BAGIAN INI UNTUK EFEK TEGAS */ border: 3px solid #2f6f4e; outline: none; box-shadow: 0px 0px 0px #c9a227; font-size: 14px; transition: all 0.3s ease; min-height:80px; }
+.foto { display:inline-flex; align-items:center; justify-content:center; padding:6px 10px; border-radius:999px; cursor:pointer; background: linear-gradient( 135deg, rgba(76,175,122,.12), rgba(201,162,39,.10) ); border:1px solid rgba(76,175,122,.16); color:#2f6f4e; font-size:11px; font-weight:600; transition:0.2s; user-select:none; margin-top:8px; }
+.eco { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+#avatarStack { display:flex; justify-content:flex-end; flex:1; min-width:0; overflow:hidden; }
+.avatar-item { margin-left:-8px; }
+.bulat, .avatar-item { border-radius:50%; object-fit:cover; flex:none; }
+.profil, .penulis { display:flex; align-items:center; gap:8px; }
+.profil-isi { flex:1; min-width:0; }
+.profil-isi .baris { gap:6px; }
+.lihat-profil { display:block; margin-top:6px; padding:6px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; color:#fff; text-decoration:none; background:linear-gradient(90deg,#4caf7a,#c9a227); }
+#daftar-aksi .penulis .user { font-size:13px; margin:0; }
+#daftar-aksi article h2 { font-size:13px; font-weight:400; color:#2c3a33; margin-top:6px; }
+#daftar-aksi .pilar { display:none; }
+#daftar-aksi article > .baris { padding-bottom:8px; margin-bottom:0; }
+#daftar-aksi article > .baris [data-komentar] { flex-basis:100%; text-align:left; padding-top:8px; border-top:1px solid #f0f0f0; order:9; }
+.srott p { margin:0; }
+.foto { display:flex; width:max-content; gap:4px; }

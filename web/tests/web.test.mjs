@@ -292,7 +292,7 @@ test("beranda (belum masuk): memuat aksi, tombol reaksi nonaktif, tautan masuk",
   assert.equal(dok.getElementById("nama-situs").textContent, "Kebun Uji");
   assert.equal(dok.querySelectorAll("article").length, 2);
   assert.match(dok.querySelector("article").textContent, /Tanam jagung/);
-  assert.match(dok.querySelector("article").textContent, /1 jam lalu/);
+  assert.match(dok.querySelector("#daftar-aksi article .penulis").textContent, /^@/);
   assert.ok([...dok.querySelectorAll("[data-reaksi]")].every((b) => b.disabled));
   assert.equal(dok.querySelector("#menu a").getAttribute("href"), "masuk.html");
   assert.equal(dok.querySelector("[data-hapus]"), null);
@@ -311,7 +311,7 @@ test("beranda: isi buatan pengguna tidak pernah menjadi elemen (XSS)", async () 
   dok.querySelector("[data-komentar]").click();
   await tunggu();
   const daftar = dok.getElementById("daftar-aksi");
-  assert.equal(daftar.querySelectorAll("img, script, b, svg, iframe, a[href^=javascript]").length, 0);
+  assert.equal(daftar.querySelectorAll("img:not(.bulat), script, b, svg, iframe, a[href^=javascript]").length, 0);
   assert.equal(win.pwned, undefined);
   assert.ok(daftar.textContent.includes("<img src=x onerror=alert(1)>"), "tampil sebagai teks");
   assert.ok(daftar.textContent.includes("<svg onload=alert(2)>"));
@@ -322,7 +322,7 @@ test("beranda: gambar hanya dari https, dengan atribut aman", async () => {
   const { klien } = siapkanKlien(ruteFeed([aksiContoh({ media_url: "https://contoh.id/a.jpg" }), aksiContoh({ id: 2, media_url: "http://contoh.id/b.jpg" }), aksiContoh({ id: 3, media_url: "data:image/png;base64,AAAA" })]));
   const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, klien, { config: CONFIG });
-  const gambar = dok.querySelectorAll("#daftar-aksi img");
+  const gambar = dok.querySelectorAll("#daftar-aksi img:not(.bulat)");
   assert.equal(gambar.length, 1);
   assert.equal(gambar[0].getAttribute("src"), "https://contoh.id/a.jpg");
   assert.equal(gambar[0].getAttribute("referrerpolicy"), "no-referrer");

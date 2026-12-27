@@ -1,5 +1,5 @@
 import { jalankan } from "./halaman-umum.js";
-import { el, kartuAksi, tampilPesan, pesanDari } from "./tampilan.js";
+import { el, kartuAksi, tampilPesan, pesanDari, urlHttps } from "./tampilan.js";
 
 const BATAS = 10;
 
@@ -29,8 +29,11 @@ export async function mulai(dok, klien, opsi = {}) {
   function gambarAkun(s) {
     const chip = (t) => el(dok, "div", { kelas: "chip" }, t);
     dok.getElementById("profileInfo").replaceChildren(
-      el(dok, "div", { kelas: "user" }, s ? "@" + s.profile.username : "@guest · 🌱 BELUM LOGIN"),
-      el(dok, "div", { kelas: "baris" }, chip("XP: belum tersedia"), chip("TOF: belum tersedia")));
+      el(dok, "div", { kelas: "profil" }, foto(warga.find((w) => w.id === s?.profile.id), 48),
+        el(dok, "div", { kelas: "profil-isi" },
+          el(dok, "div", { kelas: "user" }, s ? "@" + s.profile.username.toUpperCase() : "@guest · 🌱 BELUM LOGIN"),
+          el(dok, "div", { kelas: "baris" }, chip("XP: belum tersedia"), chip("TOF: belum tersedia")),
+          s ? el(dok, "a", { kelas: "lihat-profil", href: "profile.html" }, "👤 Lihat Profil") : null)));
     if (!s) return menu.append(el(dok, "a", { kelas: "tombol", href: "masuk.html" }, "🔑 MASUK / DAFTAR 🌿"));
     const keluar = el(dok, "button", { type: "button", id: "tombol-keluar" }, "🚪 LOGOUT");
     keluar.addEventListener("click", () => {
@@ -38,6 +41,36 @@ export async function mulai(dok, klien, opsi = {}) {
       klien.keluar(); pindah("index.html");
     });
     menu.append(keluar);
+  }
+
+  let warga = [];
+  function foto(w, px) {
+    return el(dok, "img", { src: urlHttps(w?.avatar_url) || "aset/favicon.png", alt: w?.username || "Warga", width: px, height: px, kelas: "bulat", referrerpolicy: "no-referrer" });
+  }
+  async function muatWarga() {
+    if (!postBox || !klien.bacaWarga) return;
+    try { warga = await klien.bacaWarga(); } catch { return; }
+    dok.getElementById("jumlah-warga").textContent = "Total-" + warga.length;
+    dok.getElementById("avatarStack").replaceChildren(...warga.slice(0, 16).map((w) => { const f = foto(w, 28); f.className = "avatar-item"; return f; }));
+    if (klien.sesi()) gambarMenu();
+  }
+
+  // Menata kartu agar seperti postingan versi live: foto, @nama, tanggal, isi, lalu reaksi.
+  function rapikan(k, a) {
+    const meta = k.querySelector(".meta");
+    meta.textContent = new Date(a.dibuat).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    k.prepend(el(dok, "div", { kelas: "penulis" }, foto(a.penulis, 28), el(dok, "span", { kelas: "user" }, "@" + a.penulis.username)), meta);
+    const bagikan = el(dok, "button", { type: "button", "data-bagikan": "ya" }, "📢 Bagikan");
+    bagikan.addEventListener("click", async () => {
+      const teks = `@${a.penulis.username}: ${a.deskripsi_proses || a.judul_aksi}`;
+      const nav = dok.defaultView.navigator;
+      try {
+        if (nav.share) await nav.share({ text: teks, url: dok.defaultView.location.href });
+        else { await nav.clipboard.writeText(teks + " " + dok.defaultView.location.href); onPesan("Tautan disalin."); }
+      } catch { /* dibatalkan */ }
+    });
+    k.querySelector("[data-reaksi=cangkul]").after(bagikan);
+    return k;
   }
 
   function pilihPilar() {
@@ -86,7 +119,10 @@ export async function mulai(dok, klien, opsi = {}) {
   let terakhir = null;
 
   const onPesan = (t, g) => tampilPesan(dok, pesan, t, g);
-  const kartu = (a) => kartuAksi(dok, a, { klien, sesi: klien.sesi(), sekarang: opsi.sekarang, onPesan, onMuatUlang: () => muat(true) });
+  const kartu = (a) => {
+    const k = kartuAksi(dok, a, { klien, sesi: klien.sesi(), sekarang: opsi.sekarang, onPesan, onMuatUlang: () => muat(true) });
+    return postBox ? rapikan(k, a) : k;
+  };
 
   async function muat(awal) {
     lagi.disabled = true;
@@ -105,6 +141,7 @@ export async function mulai(dok, klien, opsi = {}) {
     }
   }
   lagi.addEventListener("click", () => muat(false));
+  await muatWarga();
   await muat(true);
 }
 
