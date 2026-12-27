@@ -161,7 +161,7 @@ test("klien: semua kode galat yang dapat dikirim backend punya pesan Indonesia",
 
 // ---------- keamanan dan aksesibilitas HTML ----------
 test("HTML: lang id, CSP, tanpa skrip atau gaya inline, tanpa handler inline, skrip modul dari asal sendiri", () => {
-  for (const nama of ["index-utama.html", "masuk.html", "kirim.html"]) {
+  for (const nama of ["index-utama.html", "profile.html", "masuk.html", "kirim.html"]) {
     const t = fs.readFileSync(path.join(WEB, nama), "utf8");
     assert.match(t, /<html lang="id"(?:\s[^>]*)?>/, nama);
     assert.match(t, /Content-Security-Policy[^>]*script-src 'self'/, nama);
@@ -498,4 +498,10 @@ test("beranda utama: akun menyatu di kartu dan posting langsung lewat pilihan pi
   assert.ok(dok.querySelector("#walletCard #menu"));
   assert.ok(dok.getElementById("tombol-posting"));
   assert.equal(dok.querySelector("nav #menu"), null);
+});
+
+test("profil: kerangka, tanpa gaya inline, ruang karya tersembunyi sebelum masuk", () => {
+  const dok = halaman("profile.html").window.document;
+  assert.ok(dok.getElementById("profile"));
+  assert.ok(dok.getElementById("profileWorkspace").classList.contains("sembunyi"));
 });
