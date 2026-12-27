@@ -131,6 +131,27 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
       if (r.session) simpan({ profile: sesi().profile, token: r.session.token, exp: r.session.exp });
     },
     bacaKarya: async (id) => (RE_UUID.test(id) ? baca(`ilmu?select=judul,tahap&pembuat_id=eq.${id}&order=dibuat.desc&limit=50`) : []),
+    // Bahan lonceng pemberitahuan: aktivitas warga lain, dibaca dari tabel publik seperti versi live.
+    async bacaAktivitas(id) {
+      if (!RE_UUID.test(id)) return [];
+      const baris = async (jalur) => { try { const r = await baca(jalur); return Array.isArray(r) ? r : []; } catch { return []; } };
+      const milik = await baris(`contributions?select=id&profile_id=eq.${id}&order=dibuat.desc&limit=50`);
+      const daftarId = milik.map((a) => a.id).filter(Number.isInteger);
+      const lain = `=neq.${id}&order=dibuat.desc&limit=5`;
+      const [komentar, reaksi, karya, ilmu] = await Promise.all([
+        daftarId.length ? baris(`comments?select=profile_id,isi,dibuat&contribution_id=in.(${daftarId})&profile_id${lain}`) : [],
+        daftarId.length ? baris(`reaksi?select=profile_id,tipe,dibuat&jenis=eq.aksi&konten_id=in.(${daftarId})&profile_id${lain}`) : [],
+        baris(`contributions?select=profile_id,judul_aksi,deskripsi_proses,dibuat&profile_id${lain}`),
+        baris(`ilmu?select=pembuat_id,judul,tahap,dibuat&pembuat_id${lain}`),
+      ]);
+      const potong = (t, n) => String(t || "").slice(0, n);
+      return [
+        ...komentar.map((c) => ({ oleh: c.profile_id, dibuat: c.dibuat, pesan: `mengomentari catatan karya anda: "${potong(c.isi, 30)}..."` })),
+        ...reaksi.map((r) => ({ oleh: r.profile_id, dibuat: r.dibuat, pesan: r.tipe === "sruput" ? "baru saja menyeruput kopi hangat di catatan karya anda ☕" : "datang memberikan bantuan cangkul (sangat menyukai) di ladang karya anda 🌾" })),
+        ...karya.map((k) => ({ oleh: k.profile_id, dibuat: k.dibuat, pesan: `baru saja membagikan karya baru: "${potong(k.judul_aksi === "Feed Post" ? k.deskripsi_proses : k.judul_aksi, 40)}"` })),
+        ...ilmu.map((i) => ({ oleh: i.pembuat_id, dibuat: i.dibuat, pesan: (i.tahap === "baku" ? "menambahkan ilmu baku baru ke lumbung: " : "mengajukan usulan ilmu baru untuk di-vote bersama: ") + `"${i.judul}"` })),
+      ].sort((a, b) => new Date(b.dibuat) - new Date(a.dibuat)).slice(0, 8);
+    },
     // Semua metode async: galat (termasuk belum masuk) selalu berupa promise yang ditolak.
     kirimAksi: async (b) => panggil("aksi", "kirim", bersesi({ pilar_aksi: b.pilar_aksi, judul_aksi: b.judul_aksi, deskripsi_proses: b.deskripsi_proses, media_url: b.media_url || null })),
     hapusAksi: async (id) => panggil("aksi", "hapus", bersesi({ id })),

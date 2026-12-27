@@ -17,10 +17,14 @@
 <div id="profile"><div class="card">🌿 Loading profile...</div></div>
 <div id="profileWorkspace" class="sembunyi">
 <div class="bulatan">
-<button type="button" class="b-notif" disabled title="Notifikasi: belum tersedia" aria-label="Notifikasi (belum tersedia)">🔔</button>
+<button type="button" class="b-notif" id="btn-lonceng" disabled title="Pemberitahuan" aria-label="Pemberitahuan">🔔<span id="badge-notif" class="lencana sembunyi"></span></button>
 <button type="button" class="b-pesan" disabled title="Pesan: belum tersedia" aria-label="Pesan (belum tersedia)">✉️</button>
 <button type="button" class="b-dompet" disabled title="Dompet: belum tersedia" aria-label="Dompet (belum tersedia)">💰</button>
 <button type="button" class="b-atur" id="btn-pengaturan" title="Pengaturan Profil" aria-label="Pengaturan Profil">⚙️</button>
+</div>
+<div id="box-notif" class="box-notif sembunyi">
+<div class="kepala-notif"><span>Pemberitahuan Ladang</span><button type="button" id="btn-tandai-baca">Tandai Dibaca</button></div>
+<div id="list-notif"><p class="belum">Memuat pemberitahuan...</p></div>
 </div>
 <div id="panel-atur" class="lapis-atur sembunyi">
 <div class="kotak-atur atur">
@@ -57,5 +61,6 @@
 <p><button type="button" id="muat-lagi" class="sembunyi">Muat lebih banyak</button></p>
 </div>
 <script type="module" src="js/halaman-profil.js"></script>
+<script type="module" src="js/notifikasi.js"></script>
 </body>
 </html>
