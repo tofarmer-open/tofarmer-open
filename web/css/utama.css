@@ -486,3 +486,28 @@ a.tombol { display:block; text-align:center; text-decoration:none; margin-top:10
       color:white;
       transition:0.2s; }
 .tersembunyi { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+/* Tombol aksi postingan seperti versi live: teks kecil, bukan tombol gradasi */
+#daftar-aksi .baris button { margin:0; width:auto; padding:0; background:none; border:none; border-radius:0; color:#666; font-size:12px; font-weight:400; cursor:pointer; }
+#daftar-aksi .baris { gap:12px; margin-top:4px; }
+#daftar-aksi [data-reaksi="sruput"]::before { content:"☕ "; }
+#daftar-aksi [data-reaksi="cangkul"]::before { content:"⛏️ "; }
+#daftar-aksi [data-komentar]::before { content:"💬 "; }
+#daftar-aksi [data-komentar] { font-weight:600; color:#6f7f76; }
+#daftar-aksi [data-hapus] { margin-left:auto; }
+#daftar-aksi .komentar { margin-top:12px; padding:12px; background:#f8faf9; border-radius:12px; font-size:12px; }
+#daftar-aksi form.baris input { flex:1; min-width:0; padding:8px 12px; border-radius:20px; border:1px solid #ddd; font-size:12px; }
+#daftar-aksi form.baris button { padding:6px 14px; border-radius:20px; color:white; font-weight:bold; background:linear-gradient(90deg,#4caf7a,#c9a227); }
+
+/* Menu dari Core memakai bentuk yang sama dengan menu live */
+#menu { display:contents; }
+nav { align-items:center; flex-wrap:wrap; }
+#menu a, #menu button { padding:10px 18px;
+      border:1px solid rgba(47,111,78,0.15);
+      border-radius:12px;
+      color:#2f6f4e;
+      text-decoration:none;
+      font-size:12px;
+      background:#ffffff;
+      transition:0.2s; display:inline-block; width:auto; margin:0; font-weight:400; }
+#daftar-aksi .uraian { font-size:13px; color:#2c3a33; margin-top:6px; }
