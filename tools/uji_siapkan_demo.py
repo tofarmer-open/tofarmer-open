@@ -33,10 +33,11 @@ with tempfile.TemporaryDirectory() as d:
     cek("config.js valid sebagai modul JavaScript", node.returncode == 0 and json.loads(node.stdout)["tema"] == "gelap", node.stderr[:200])
     pindai = subprocess.run([sys.executable, os.path.join(s.AKAR, "tools/cek_rahasia.py"), d], capture_output=True, text=True)
     cek("pemindai rahasia bersih pada folder demo", pindai.returncode == 0, pindai.stdout[-200:])
-    for h in ("index.html", "masuk.html", "kirim.html"):
+    for h in ("index.html", "index-utama.html", "masuk.html", "kirim.html"):
         t = open(os.path.join(d, h), encoding="utf-8").read()
         for ref in re.findall(r'(?:href|src)="([^"#:]+)"', t):
             if ref.startswith("http"): continue
+            ref = ref.split("?")[0]
             cek(f"{h}: rujukan {ref} ada di folder demo", os.path.exists(os.path.join(d, ref)))
 
 tolak("kunci secret ditolak", kunci="sb_secret_abcdef")

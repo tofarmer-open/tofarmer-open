@@ -161,7 +161,7 @@ test("klien: semua kode galat yang dapat dikirim backend punya pesan Indonesia",
 
 // ---------- keamanan dan aksesibilitas HTML ----------
 test("HTML: lang id, CSP, tanpa skrip atau gaya inline, tanpa handler inline, skrip modul dari asal sendiri", () => {
-  for (const nama of ["index.html", "masuk.html", "kirim.html"]) {
+  for (const nama of ["index-utama.html", "masuk.html", "kirim.html"]) {
     const t = fs.readFileSync(path.join(WEB, nama), "utf8");
     assert.match(t, /<html lang="id"(?:\s[^>]*)?>/, nama);
     assert.match(t, /Content-Security-Policy[^>]*script-src 'self'/, nama);
@@ -243,7 +243,7 @@ test("tema: kontras WCAG AA pada versi terang dan gelap", () => {
 
 test("tema: otomatis mengikuti default halaman, pilihan manual dan penyimpanan", () => {
   const p = penyimpananPalsu();
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
 
   pasangTema(dok, p, "otomatis");
   const tombol = dok.getElementById("tombol-tema");
@@ -262,11 +262,11 @@ test("tema: otomatis mengikuti default halaman, pilihan manual dan penyimpanan",
   assert.equal(p.getItem("tofarmer.tema"), "otomatis");
 
   p.setItem("tofarmer.tema", "gelap");
-  const dok2 = halaman("index.html").window.document;
+  const dok2 = halaman("index-utama.html").window.document;
   pasangTema(dok2, p);
   assert.equal(dok2.documentElement.getAttribute("data-tema"), "gelap");
 
-  const dokGelap = halaman("index.html").window.document;
+  const dokGelap = halaman("index-utama.html").window.document;
   dokGelap.documentElement.setAttribute("data-tema-default", "gelap");
   pasangTema(dokGelap, penyimpananPalsu());
   assert.equal(
@@ -275,7 +275,7 @@ test("tema: otomatis mengikuti default halaman, pilihan manual dan penyimpanan",
     "mode otomatis mengikuti default halaman gelap"
   );
 
-  const dokInvalid = halaman("index.html").window.document;
+  const dokInvalid = halaman("index-utama.html").window.document;
   pasangTema(dokInvalid, penyimpananPalsu(), "nilai-aneh");
   assert.equal(
     dokInvalid.documentElement.getAttribute("data-tema"),
@@ -287,7 +287,7 @@ test("tema: otomatis mengikuti default halaman, pilihan manual dan penyimpanan",
 // ---------- beranda ----------
 test("beranda (belum masuk): memuat aksi, tombol reaksi nonaktif, tautan masuk", async () => {
   const { klien } = siapkanKlien(ruteFeed([aksiContoh(), aksiContoh({ id: 2, profile_id: P2, judul_aksi: "Pupuk kandang", sruput_count: 0, cangkul_count: 0 })]));
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, klien, { config: CONFIG, sekarang: () => NOW });
   assert.equal(dok.getElementById("nama-situs").textContent, "Kebun Uji");
   assert.equal(dok.querySelectorAll("article").length, 2);
@@ -305,7 +305,7 @@ test("beranda: isi buatan pengguna tidak pernah menjadi elemen (XSS)", async () 
     [/profil_publik\?/, async () => ({ status: 200, json: [{ id: P1, username: "<svg onload=alert(2)>", avatar_url: null }] })],
     [/comments\?/, async () => ({ status: 200, json: [{ id: 1, profile_id: P1, isi: "<iframe src=//jahat.id></iframe>", dibuat: new Date(NOW).toISOString() }] })],
   ]);
-  const win = halaman("index.html").window;
+  const win = halaman("index-utama.html").window;
   const dok = win.document;
   await mulaiBeranda(dok, s.klien, { config: CONFIG, sekarang: () => NOW });
   dok.querySelector("[data-komentar]").click();
@@ -320,7 +320,7 @@ test("beranda: isi buatan pengguna tidak pernah menjadi elemen (XSS)", async () 
 
 test("beranda: gambar hanya dari https, dengan atribut aman", async () => {
   const { klien } = siapkanKlien(ruteFeed([aksiContoh({ media_url: "https://contoh.id/a.jpg" }), aksiContoh({ id: 2, media_url: "http://contoh.id/b.jpg" }), aksiContoh({ id: 3, media_url: "data:image/png;base64,AAAA" })]));
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, klien, { config: CONFIG });
   const gambar = dok.querySelectorAll("img");
   assert.equal(gambar.length, 1);
@@ -335,7 +335,7 @@ test("beranda (masuk): reaksi mengirim identitas dari sesi; hapus hanya pada aks
     ...ruteFeed([aksiContoh(), aksiContoh({ id: 2, profile_id: P2, judul_aksi: "Milik Budi" })]),
     [/functions\/v1\/aksi/, async ({ badan }) => ({ status: 200, json: badan.action === "hapus" ? { ok: true, dihapus: true } : { ok: true, hasil: "dibuat" } })],
   ], { sesiSah: true });
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   let tujuan = null;
   await mulaiBeranda(dok, s.klien, { config: CONFIG, ke: (u) => { tujuan = u; } });
   assert.equal(dok.querySelectorAll("[data-hapus]").length, 1, "hanya satu aksi milik sendiri");
@@ -358,7 +358,7 @@ test("beranda: komentar dimuat saat dibuka dan dikirim dengan sesi", async () =>
     ...ruteFeed([aksiContoh()], { komentar: [{ id: 9, profile_id: P2, isi: "mantap", dibuat: new Date(NOW - 60e3).toISOString() }] }),
     [/functions\/v1\/aksi/, async () => ({ status: 200, json: { ok: true, komentar: { id: 10 } } })],
   ], { sesiSah: true });
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, s.klien, { config: CONFIG, sekarang: () => NOW });
   const tombol = dok.querySelector("[data-komentar]");
   tombol.click();
@@ -377,7 +377,7 @@ test("beranda: sesi berakhir saat beraksi menampilkan pesan dan kembali ke tampi
     ...ruteFeed([aksiContoh()]),
     [/functions\/v1\/aksi/, async () => ({ status: 401, json: { ok: false, error: "sesi_tidak_valid" } })],
   ], { sesiSah: true });
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, s.klien, { config: CONFIG });
   dok.querySelector("[data-reaksi=sruput]").click();
   await tunggu();
@@ -389,10 +389,10 @@ test("beranda: sesi berakhir saat beraksi menampilkan pesan dan kembali ke tampi
 });
 
 test("beranda: daftar kosong dan galat baca ditampilkan", async () => {
-  let dok = halaman("index.html").window.document;
+  let dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, siapkanKlien(ruteFeed([])).klien, { config: CONFIG });
   assert.match(dok.getElementById("pesan").textContent, /Belum ada aksi/);
-  dok = halaman("index.html").window.document;
+  dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, siapkanKlien([[/contributions/, async () => ({ status: 500, json: {} })]]).klien, { config: CONFIG });
   assert.match(dok.getElementById("pesan").textContent, /tidak dapat dimuat/i);
   assert.equal(dok.querySelector("#pesan .galat") !== null, true);
@@ -401,7 +401,7 @@ test("beranda: daftar kosong dan galat baca ditampilkan", async () => {
 test("beranda: tombol muat lagi memakai kursor aksi terakhir", async () => {
   const banyak = Array.from({ length: 10 }, (_, i) => aksiContoh({ id: 100 - i, dibuat: new Date(NOW - i * 1000).toISOString() }));
   const s = siapkanKlien(ruteFeed(banyak));
-  const dok = halaman("index.html").window.document;
+  const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, s.klien, { config: CONFIG });
   const lagi = dok.getElementById("muat-lagi");
   assert.equal(lagi.classList.contains("sembunyi"), false);

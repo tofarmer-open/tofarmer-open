@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id" data-tema-default="terang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <title>Komunitas</title>
+  <link rel="stylesheet" href="css/tema.css">
+  <script type="module" src="js/halaman-beranda.js"></script>
+</head>
+<body>
+  <div class="wadah">
+    <header class="situs">
+      <h1 id="nama-situs">Komunitas</h1>
+      <nav class="menu" aria-label="Menu utama">
+        <span id="menu"></span>
+        <button type="button" class="sekunder" id="tombol-tema">Tema</button>
+      </nav>
+    </header>
+    <main>
+      <div id="pesan" aria-live="polite"></div>
+      <div id="daftar-aksi"></div>
+      <p><button type="button" id="muat-lagi" class="sekunder sembunyi">Muat lebih banyak</button></p>
+    </main>
+  </div>
+</body>
+</html>

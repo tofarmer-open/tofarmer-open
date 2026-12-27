@@ -14,7 +14,7 @@ Pemakaian:
 import argparse, base64, json, os, re, shutil, sys
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DISALIN = ["index.html", "masuk.html", "kirim.html", "css", "js"]
+DISALIN = ["index.html", "index-utama.html", "masuk.html", "kirim.html", "css", "js", "aset", "html", "tube.html", "profile.html", "desa-tof-isoteri.html"]
 
 
 def peran_jwt(token):
