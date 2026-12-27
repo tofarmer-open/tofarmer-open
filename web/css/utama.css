@@ -511,3 +511,18 @@ nav { align-items:center; flex-wrap:wrap; }
       background:#ffffff;
       transition:0.2s; display:inline-block; width:auto; margin:0; font-weight:400; }
 #daftar-aksi .uraian { font-size:13px; color:#2c3a33; margin-top:6px; }
+
+/* Kartu akun, kotak posting, dan pilihan pilar */
+.catatan { font-size:10px; line-height:1.5; color:#8a968f; margin:0 0 8px; }
+.chip { background:#f5f5f5; border-radius:8px; padding:3px 8px; font-size:10px; color:#888; }
+.foto { font-size:12px; color:#6f7f76; margin-top:8px; }
+.lapis-pilar { position:fixed; inset:0; z-index:99999; padding:20px; overflow-y:auto; background:rgba(16,25,20,.55); backdrop-filter:blur(10px); display:flex; justify-content:center; align-items:flex-start; }
+.kotak-pilar { width:100%; max-width:430px; display:grid; gap:10px; text-align:center; background:linear-gradient(180deg,#fff,#f3f8f4); border-radius:28px; padding:26px; box-shadow:0 20px 60px rgba(47,111,78,.18); }
+.kotak-pilar h2 { color:#2f6f4e; }
+.kotak-pilar p { color:#6f7f76; font-size:13px; }
+.kotak-pilar button { width:100%; margin:0; padding:12px; }
+.kotak-pilar button.batal { background:#eef4ef; color:#6f7f76; }
+
+/* Tombol akun seperti live: MASUK gradasi, LOGOUT hijau */
+#menu a.tombol, #menu button { margin-top:10px; width:45%; padding:10px; background:linear-gradient(90deg,#4caf7a,#c9a227); border:none; border-radius:12px; font-weight:bold; cursor:pointer; color:white; transition:0.2s; display:block; }
+#menu button { background:#4caf7a; }

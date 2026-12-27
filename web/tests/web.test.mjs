@@ -340,7 +340,7 @@ test("beranda (masuk): reaksi mengirim identitas dari sesi; hapus hanya pada aks
   await mulaiBeranda(dok, s.klien, { config: CONFIG, ke: (u) => { tujuan = u; } });
   assert.equal(dok.querySelectorAll("[data-hapus]").length, 1, "hanya satu aksi milik sendiri");
   assert.equal(dok.querySelector("article[data-aksi='2'] [data-hapus]"), null);
-  assert.match(dok.getElementById("menu").textContent, /Kirim aksi/);
+  assert.match(dok.getElementById("menu").textContent, /LOGOUT/);
   dok.querySelector("article[data-aksi='2'] [data-reaksi=cangkul]").click();
   await tunggu();
   const r = s.panggilan.find((c) => c.badan?.action === "reaksi");
@@ -348,7 +348,7 @@ test("beranda (masuk): reaksi mengirim identitas dari sesi; hapus hanya pada aks
   dok.querySelector("[data-hapus]").click();
   await tunggu();
   assert.deepEqual(s.panggilan.find((c) => c.badan?.action === "hapus").badan, { action: "hapus", id: 1, profile_id: P1, token: TOKEN });
-  dok.getElementById("tombol-keluar").click();
+  dok.defaultView.confirm = () => true; dok.getElementById("tombol-keluar").click();
   assert.equal(s.klien.sesi(), null);
   assert.equal(tujuan, "index.html");
 });
@@ -384,7 +384,7 @@ test("beranda: sesi berakhir saat beraksi menampilkan pesan dan kembali ke tampi
   assert.match(dok.getElementById("pesan").textContent, /masuk lagi/i);
   assert.equal(s.klien.sesi(), null);
   assert.ok([...dok.querySelectorAll("[data-reaksi]")].every((b) => b.disabled), "tombol reaksi dinonaktifkan setelah muat ulang");
-  assert.match(dok.getElementById("menu").textContent, /Masuk atau daftar/, "menu kembali ke tampilan tamu");
+  assert.match(dok.getElementById("menu").textContent, /MASUK \/ DAFTAR/, "menu kembali ke tampilan tamu");
   assert.equal(dok.getElementById("tombol-keluar"), null);
 });
 
@@ -427,7 +427,7 @@ test("masuk: validasi sisi klien mencegah permintaan; login berhasil mengalihkan
   assert.equal(s.panggilan.length, 0, "masukan tidak valid tidak dikirim");
   kirim("form-login", { username: " ani ", pin: "123456" }); await tunggu();
   assert.deepEqual(s.panggilan[0].badan, { action: "login", username: "ani", pin: "123456" });
-  assert.equal(tujuan, "index.html");
+  assert.equal(tujuan, "index-utama.html");
   assert.equal(s.klien.sesi().profile.username, "ani");
 });
 
@@ -491,4 +491,11 @@ test("kirim: galat server ditampilkan dan tombol aktif kembali", async () => {
   form.elements.judul.value = "x"; form.dispatchEvent(new win.Event("submit", { cancelable: true })); await tunggu();
   assert.match(dok.getElementById("pesan").textContent, /Judul wajib/);
   assert.equal(form.querySelector("button[type=submit]").disabled, false);
+});
+
+test("beranda utama: akun menyatu di kartu dan posting langsung lewat pilihan pilar", async () => {
+  const dok = halaman("index-utama.html").window.document;
+  assert.ok(dok.querySelector("#walletCard #menu"));
+  assert.ok(dok.getElementById("tombol-posting"));
+  assert.equal(dok.querySelector("nav #menu"), null);
 });

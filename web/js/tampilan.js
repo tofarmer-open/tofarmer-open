@@ -109,7 +109,7 @@ export function kartuAksi(dok, aksi, opsi) {
 
   const gambar = urlHttps(aksi.media_url);
   return el(dok, "article", { kelas: "kartu", "data-aksi": aksi.id },
-    el(dok, "h2", {}, aksi.judul_aksi, el(dok, "span", { kelas: "pilar" }, NAMA_PILAR[aksi.pilar_aksi] || "")),
+    el(dok, "h2", {}, aksi.judul_aksi === "Feed Post" ? "" : aksi.judul_aksi, el(dok, "span", { kelas: "pilar" }, NAMA_PILAR[aksi.pilar_aksi] || "")),
     el(dok, "p", { kelas: "meta" }, aksi.penulis.username, " · ", formatWaktu(aksi.dibuat, sekarang)),
     aksi.deskripsi_proses ? el(dok, "p", { kelas: "uraian" }, aksi.deskripsi_proses) : null,
     gambar ? el(dok, "img", { src: gambar, alt: "Gambar untuk: " + aksi.judul_aksi, loading: "lazy", referrerpolicy: "no-referrer" }) : null,
