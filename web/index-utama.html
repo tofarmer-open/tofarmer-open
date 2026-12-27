@@ -3,25 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
   <title>Komunitas</title>
-  <link rel="stylesheet" href="css/tema.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/utama.css">
   <script type="module" src="js/halaman-beranda.js"></script>
+  <script type="module" src="js/sambung.js"></script>
 </head>
 <body>
-  <div class="wadah">
-    <header class="situs">
-      <h1 id="nama-situs">Komunitas</h1>
-      <nav class="menu" aria-label="Menu utama">
-        <span id="menu"></span>
-        <button type="button" class="sekunder" id="tombol-tema">Tema</button>
-      </nav>
-    </header>
-    <main>
-      <div id="pesan" aria-live="polite"></div>
-      <div id="daftar-aksi"></div>
-      <p><button type="button" id="muat-lagi" class="sekunder sembunyi">Muat lebih banyak</button></p>
-    </main>
+<div class="container">
+  <header>
+    <a class="brand" href="#">
+      <img class="logo" src="aset/logo.png"/>
+      <h2 id="nama-situs">ToFarmer</h2>
+    </a>
+  </header>
+  <nav>
+ <a href="html/tentang.html">TENTANG</a>
+    <a href="html/fitur-ilmu.html">Fitur & Info</a>
+  <span id="menu"></span>
+<button type="button" id="tombol-tema" hidden>Tema</button>
+</nav>
+  <div class="eco eco-grid"><div><span>Total Aset Ekosistem</span><br><b>Belum tersedia</b></div><div><span>Users</span><br><b>Belum tersedia</b></div></div>
+  <div class="layout">
+   <div class="left">
+<div class="card"><h4>Profil</h4><p class="belum">Belum tersedia</p></div>
+<div class="card" id="walletCard"><h4>Dompet</h4><p class="belum">Belum tersedia</p><a class="tombol" href="masuk.html">🔑 MASUK / DAFTAR 🌿</a></div>
+<div class="card"><h4>FASE PROGRESS SEKARANG</h4><p class="belum">Belum tersedia</p></div>
+<div class="card"><h4>🌱 RADAR MENUJU 100K TOF</h4><p class="belum">Belum tersedia</p></div>
+</div>
+    <div class="right">
+<div class="card"><label for="postBox" class="tersembunyi">Kotak posting</label><textarea id="postBox" disabled placeholder="Ada Progres apa? ide, atau keajaiban hari ini di ToFarmer?"></textarea><a class="tombol" href="kirim.html">KIRIM</a></div>
+<div class="feed" id="feed">
+<div id="pesan" aria-live="polite"></div>
+<div id="daftar-aksi"></div>
+<p><button type="button" id="muat-lagi" class="sembunyi">Muat lebih banyak</button></p>
+</div>
+</div>
   </div>
+</div>
+<a
+  href="https://wa.me/6285228028131?text=Halo%20Admin%20ToFarmer%20🌿"
+  class="tof-wa-float"
+  target="_blank"
+>
+  <img
+    src="https://cdn-icons-png.flaticon.com/512/733/733585.png"
+    alt="WA"
+  />
+</a>
+
 </body>
 </html>

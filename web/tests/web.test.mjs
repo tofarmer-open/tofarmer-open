@@ -322,7 +322,7 @@ test("beranda: gambar hanya dari https, dengan atribut aman", async () => {
   const { klien } = siapkanKlien(ruteFeed([aksiContoh({ media_url: "https://contoh.id/a.jpg" }), aksiContoh({ id: 2, media_url: "http://contoh.id/b.jpg" }), aksiContoh({ id: 3, media_url: "data:image/png;base64,AAAA" })]));
   const dok = halaman("index-utama.html").window.document;
   await mulaiBeranda(dok, klien, { config: CONFIG });
-  const gambar = dok.querySelectorAll("img");
+  const gambar = dok.querySelectorAll("#daftar-aksi img");
   assert.equal(gambar.length, 1);
   assert.equal(gambar[0].getAttribute("src"), "https://contoh.id/a.jpg");
   assert.equal(gambar[0].getAttribute("referrerpolicy"), "no-referrer");
