@@ -16,25 +16,39 @@
 <div class="topbar"><a href="index-utama.html" class="back-btn">← Kembali</a><div class="page-title">👤 Profile ToFarmer</div></div>
 <div id="profile"><div class="card">🌿 Loading profile...</div></div>
 <div id="profileWorkspace" class="sembunyi">
+<div class="bulatan">
+<button type="button" class="b-notif" disabled title="Notifikasi: belum tersedia" aria-label="Notifikasi (belum tersedia)">🔔</button>
+<button type="button" class="b-pesan" disabled title="Pesan: belum tersedia" aria-label="Pesan (belum tersedia)">✉️</button>
+<button type="button" class="b-dompet" disabled title="Dompet: belum tersedia" aria-label="Dompet (belum tersedia)">💰</button>
+<button type="button" class="b-atur" id="btn-pengaturan" title="Pengaturan Profil" aria-label="Pengaturan Profil">⚙️</button>
+</div>
+<div id="panel-atur" class="lapis-atur sembunyi">
+<div class="kotak-atur atur">
+<div class="kepala-atur"><span>⚙️ Pengaturan Profil</span><button type="button" id="tutup-atur">✕</button></div>
+<h4>👤 Data Profil</h4>
+<label for="isi-username">Username (belum bisa diubah)</label><input id="isi-username" disabled>
+<label for="isi-nama">Nama lengkap (belum tersedia)</label><input id="isi-nama" disabled>
+<label for="isi-bio">Bio</label><textarea id="isi-bio" maxlength="500" rows="4" placeholder="Ceritakan sedikit tentang dirimu dan ladangmu..."></textarea>
+<label for="isi-tgl">Tanggal lahir (belum tersedia)</label><input id="isi-tgl" type="date" disabled>
+<label for="isi-email">Email</label><input id="isi-email" type="email" maxlength="100" placeholder="nama@email.com">
+<label for="isi-hp">Nomor HP / WhatsApp</label><input id="isi-hp" type="tel" maxlength="20" placeholder="0812xxxxxxxx">
+<p class="belum">Email dan nomor HP disimpan tertutup, tidak tampil di profil publik.</p>
+<button type="button" id="simpan-bio">💾 Simpan Perubahan</button>
+<h4>🔐 Keamanan</h4>
+<label for="pin-lama">PIN lama</label><input id="pin-lama" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<label for="pin-baru">PIN baru</label><input id="pin-baru" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<button type="button" id="simpan-pin">🔑 Ganti PIN</button>
+<div id="pesan-atur" aria-live="polite"></div>
+</div>
+</div>
 <div class="card">
-<div class="aksi-ruang"><button type="button" disabled>Top Up (belum tersedia)</button><button type="button" disabled>Dashboard (belum tersedia)</button></div>
+<div class="aksi-ruang"><button type="button" disabled title="Belum tersedia">💰 Nabung Ladang</button><button type="button" disabled title="Belum tersedia">💡 Sumbang Ilmu</button></div>
 <h4>🌿 Ruang Karya Saya</h4>
 <label for="postBox" class="tersembunyi">Ruang karya</label>
 <textarea id="postBox" placeholder="Apa ide, progres, atau eksperimen hari ini?"></textarea>
 <div class="foto">📷 Foto <span class="belum">(belum tersedia)</span></div>
 <button type="button" id="tombol-posting">🌱 TANAM KARYA</button>
 </div>
-<details class="card atur">
-<summary>⚙️ Pengaturan Profil</summary>
-<label for="berkas-foto">Foto profil</label><input type="file" id="berkas-foto" accept="image/*">
-<button type="button" id="simpan-foto">Ganti Foto</button>
-<label for="isi-bio">Bio</label><textarea id="isi-bio" maxlength="500"></textarea>
-<button type="button" id="simpan-bio">Simpan Bio</button>
-<label for="pin-lama">PIN lama</label><input id="pin-lama" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-<label for="pin-baru">PIN baru</label><input id="pin-baru" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-<button type="button" id="simpan-pin">Ganti PIN</button>
-<div id="pesan-atur" aria-live="polite"></div>
-</details>
 </div>
 <span id="menu" class="sembunyi"></span>
 <span id="nama-situs" class="sembunyi"></span>

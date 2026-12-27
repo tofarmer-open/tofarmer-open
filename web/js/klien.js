@@ -123,7 +123,8 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
     check: async (username) => (await panggil("vault", "check", { username })).exists === true,
     daftar: (username, pin) => masuk("daftar", username, pin),
     login: (username, pin) => masuk("login", username, pin),
-    ubahBio: async (bio) => panggil("vault", "profil_ubah", bersesi({ bio })),
+    // Email dan nomor HP tidak bisa dibaca publik, jadi hanya dikirim bila diisi.
+    ubahProfil: async ({ bio, email, no_hp }) => panggil("vault", "profil_ubah", bersesi({ bio, email: email || undefined, no_hp: no_hp || undefined })),
     unggahAvatar: async (data) => panggil("vault", "avatar_unggah", bersesi({ data })),
     gantiPin: async (pinLama, pinBaru) => {
       const r = await panggil("vault", "ganti_pin", bersesi({ pin_lama: pinLama, pin_baru: pinBaru }));

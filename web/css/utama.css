@@ -545,3 +545,5 @@ nav { align-items:center; flex-wrap:wrap; }
 #daftar-aksi article > .baris [data-komentar] { flex-basis:100%; text-align:left; padding-top:8px; border-top:1px solid #f0f0f0; order:9; }
 .srott p { margin:0; }
 .foto { display:flex; width:max-content; gap:4px; }
+.foto-bungkus { position:relative; flex:none; }
+.pensil { position:absolute; right:-2px; bottom:-2px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15); font-size:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
