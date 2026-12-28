@@ -155,6 +155,13 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
     pesanDaftar: async (lewati = 0) => panggil("aksi", "pesan_daftar", bersesi({ lewati })),
     pesanKirim: async (username, isi) => panggil("aksi", "pesan_kirim", bersesi({ username, isi })),
     pesanDibaca: async () => panggil("aksi", "pesan_dibaca", bersesi({})),
+    ubahAksi: async (id, teks) => panggil("aksi", "ubah", bersesi({ id, deskripsi_proses: teks })),
+    async unggahGambar(berkas) {
+      const r = await panggil("aksi", "gambar_url", bersesi({}));
+      const jawab = await fetch(r.url, { method: "PUT", headers: { "content-type": "image/jpeg", apikey: config.anonKey }, body: berkas });
+      if (!jawab.ok) throw new Error("unggah gambar gagal");
+      return r.publik;
+    },
     drafBaca: async () => (await panggil("aksi", "draf_baca", bersesi({}))).draf,
     simpanDraf: async (data, gate) => panggil("aksi", "draf_simpan", bersesi({ data, gate })),
     hapusDraf: async () => panggil("aksi", "draf_hapus", bersesi({})),

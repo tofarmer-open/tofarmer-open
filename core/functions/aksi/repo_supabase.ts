@@ -35,6 +35,10 @@ export function aksiSupabase(db: SupabaseClient): AksiRepo {
     async pesanDibaca(profileId) {
       periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
     },
+    async ubah(profileId, id, teks) {
+      const baris = periksa(await db.from("contributions").update({ deskripsi_proses: teks }).eq("id", id).eq("profile_id", profileId).select("id"), "ubah");
+      return ((baris as unknown[] | null)?.length ?? 0) > 0;
+    },
     async drafBaca(profileId) {
       return periksa(await db.from("ilmu_draf").select("progres_data,gate_selesai").eq("profile_id", profileId).maybeSingle(), "draf_baca");
     },

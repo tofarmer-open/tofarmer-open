@@ -23,7 +23,20 @@ Deno.serve(async (req) => {
     if ("galat" in b) return b.galat;
     const { action, ...badan } = b.badan;
     const db = createClient(url, kunciServer, { auth: { persistSession: false, autoRefreshToken: false } });
-    const res = await handleAksi(action, badan, { repo: repoSupabase(db), aksi: aksiSupabase(db), sesiKunci, now: () => Date.now() });
+    // Foto postingan: bucket "post" (dibuat otomatis) hanya menerima JPEG sampai 1 MB lewat alamat sekali pakai.
+    const urlGambar = async (id: string) => {
+      const nama = `${id}/${crypto.randomUUID()}.jpg`;
+      const minta = () => db.storage.from("post").createSignedUploadUrl(nama);
+      let { data, error } = await minta();
+      if (error) {
+        await db.storage.createBucket("post", { public: true, fileSizeLimit: 1024 * 1024, allowedMimeTypes: ["image/jpeg"] });
+        ({ data, error } = await minta());
+      }
+      if (error || !data) throw new Error("alamat unggah gagal");
+      return { url: data.signedUrl, publik: db.storage.from("post").getPublicUrl(nama).data.publicUrl };
+    };
+    const deps = { repo: repoSupabase(db), aksi: aksiSupabase(db), sesiKunci, now: () => Date.now(), urlGambar };
+    const res = await handleAksi(action, badan, deps);
     return jawab(req, asal, statusDari(res), res);
   } catch (e) {
     console.error("aksi:", e instanceof Error ? e.message : "galat tak dikenal");

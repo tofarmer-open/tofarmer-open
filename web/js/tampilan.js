@@ -74,7 +74,7 @@ export function kartuAksi(dok, aksi, opsi) {
       const daftar = await klien.bacaKomentar(aksi.id);
       wadahKomentar.replaceChildren();
       if (!daftar.length) wadahKomentar.append(el(dok, "p", { kelas: "meta" }, "Belum ada komentar."));
-      for (const k of daftar) wadahKomentar.append(el(dok, "p", {}, el(dok, "strong", {}, k.penulis.username), ": ", k.isi, " ", el(dok, "span", { kelas: "meta" }, formatWaktu(k.dibuat, sekarang))));
+      for (const k of daftar) wadahKomentar.append(el(dok, "p", {}, el(dok, "a", { href: "profile.html?u=" + encodeURIComponent(k.penulis.username) }, el(dok, "strong", {}, k.penulis.username)), ": ", k.isi, " ", el(dok, "span", { kelas: "meta" }, formatWaktu(k.dibuat, sekarang))));
       if (sesi) {
         const isi = el(dok, "input", { type: "text", maxlength: "1000", "aria-label": "Tulis komentar", "data-isi-komentar": "ya" });
         const kirim = el(dok, "button", { type: "submit" }, "Kirim");

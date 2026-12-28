@@ -1,5 +1,6 @@
 import { jalankan } from "./halaman-umum.js";
-import { perkecil } from "./foto.js";
+import { perkecil, perkecilGambar } from "./foto.js";
+import { hiasTeks, tautanProfil } from "./isi-postingan.js";
 import { el, kartuAksi, tampilPesan, pesanDari, urlHttps } from "./tampilan.js";
 
 const BATAS = 10;
@@ -111,18 +112,50 @@ export async function mulai(dok, klien, opsi = {}) {
   function rapikan(k, a) {
     const meta = k.querySelector(".meta");
     meta.textContent = new Date(a.dibuat).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    k.prepend(el(dok, "div", { kelas: "penulis" }, foto(a.penulis, 28), el(dok, "span", { kelas: "user" }, "@" + a.penulis.username)), meta);
+    k.prepend(el(dok, "a", { kelas: "penulis", href: tautanProfil(a.penulis.username) }, foto(a.penulis, 28), el(dok, "span", { kelas: "user" }, "@" + a.penulis.username)), meta);
+    k.id = "post-" + a.id;
+    const uraian = k.querySelector(".uraian");
+    if (uraian) hiasTeks(dok, uraian);
+    if (klien.sesi()?.profile.id === a.profile_id) {
+      const ubah = el(dok, "button", { type: "button", "data-ubah": "ya" }, "✏️ Edit");
+      ubah.addEventListener("click", () => bukaEditor(k, a));
+      k.querySelector("[data-reaksi=cangkul]").after(ubah);
+    }
     const bagikan = el(dok, "button", { type: "button", "data-bagikan": "ya" }, "📢 Bagikan");
     bagikan.addEventListener("click", async () => {
       const teks = `@${a.penulis.username}: ${a.deskripsi_proses || a.judul_aksi}`;
       const nav = dok.defaultView.navigator;
       try {
-        if (nav.share) await nav.share({ text: teks, url: dok.defaultView.location.href });
-        else { await nav.clipboard.writeText(teks + " " + dok.defaultView.location.href); onPesan("Tautan disalin."); }
+        if (nav.share) await nav.share({ text: teks, url: new URL("index-utama.html?post=" + a.id, dok.defaultView.location.href).href });
+        else { await nav.clipboard.writeText(teks + " " + new URL("index-utama.html?post=" + a.id, dok.defaultView.location.href).href); onPesan("Tautan disalin."); }
       } catch { /* dibatalkan */ }
     });
     k.querySelector("[data-reaksi=cangkul]").after(bagikan);
     return k;
+  }
+
+  function bukaEditor(k, a) {
+    if (k.querySelector(".editor")) return;
+    const area = el(dok, "textarea", { maxlength: "5000", "aria-label": "Edit postingan" });
+    area.value = a.deskripsi_proses || "";
+    const simpanUbah = el(dok, "button", { type: "button" }, "Simpan");
+    const batal = el(dok, "button", { type: "button" }, "Batal");
+    const kotak = el(dok, "div", { kelas: "editor" }, area, simpanUbah, batal);
+    const lama = k.querySelector(".uraian");
+    if (lama) lama.style.display = "none";
+    batal.addEventListener("click", () => { kotak.remove(); if (lama) lama.style.display = ""; });
+    simpanUbah.addEventListener("click", async () => {
+      simpanUbah.disabled = true;
+      try {
+        await klien.ubahAksi(a.id, area.value.trim());
+        await muat(true);
+      } catch (e) {
+        onPesan(pesanDari(e), true);
+        simpanUbah.disabled = false;
+      }
+    });
+    k.querySelector(".meta").after(kotak);
+    area.focus();
   }
 
   function pilihPilar() {
@@ -144,19 +177,29 @@ export async function mulai(dok, klien, opsi = {}) {
     });
   }
 
+  const pilihFoto = dok.getElementById("berkas-posting");
+  pilihFoto?.addEventListener("change", () => {
+    dok.querySelector('label[for="berkas-posting"]').textContent = pilihFoto.files[0] ? "📷 Foto dipilih ✓" : "📷 Foto";
+  });
   const tombolPosting = dok.getElementById("tombol-posting");
   let mengirim = false;
   tombolPosting?.addEventListener("click", async () => {
     if (!klien.sesi()) return pindah("masuk.html");
     const teks = postBox.value.trim();
-    if (!teks || mengirim) return;
+    const berkas = dok.getElementById("berkas-posting")?.files?.[0];
+    if ((!teks && !berkas) || mengirim) return;
     if (teks.length > 5000) return onPesan("Uraian terlalu panjang (maksimal 5000 karakter).", true);
     mengirim = true; tombolPosting.disabled = true;
     try {
       const pilar = await pilihPilar();
       if (!pilar) return;
-      await klien.kirimAksi({ pilar_aksi: pilar, judul_aksi: "Feed Post", deskripsi_proses: teks, media_url: null });
+      const media = berkas ? await klien.unggahGambar(await perkecilGambar(berkas)) : null;
+      await klien.kirimAksi({ pilar_aksi: pilar, judul_aksi: "Feed Post", deskripsi_proses: teks, media_url: media });
       postBox.value = "";
+      if (berkas) {
+        pilihFoto.value = "";
+        dok.querySelector('label[for="berkas-posting"]').textContent = "📷 Foto";
+      }
       await muat(true);
     } catch (e) {
       onPesan(pesanDari(e), true);
@@ -195,6 +238,9 @@ export async function mulai(dok, klien, opsi = {}) {
   lagi.addEventListener("click", () => muat(false));
   await muatWarga();
   await muat(true);
+  // Tautan dari tombol Bagikan: gulir ke postingan yang dituju.
+  const dituju = new URLSearchParams(dok.defaultView.location.search).get("post");
+  if (/^\d+$/.test(dituju || "")) dok.getElementById("post-" + dituju)?.scrollIntoView?.({ block: "center" });
 }
 
 if (typeof window !== "undefined" && typeof document !== "undefined" && !window.__UJI__) jalankan(mulai);
