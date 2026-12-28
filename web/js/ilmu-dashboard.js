@@ -82,7 +82,7 @@ export async function mulai(dok, klien, opsi) {
     try {
       const draf = await klien.drafBaca();
       $("container-misi").replaceChildren(draf
-        ? tombol("➔ " + (draf.progres_data.judul_eksperimen || "Misi Berjalan"), "width:100%;margin:5px 0;padding:12px;background:#334155;color:white;border:none;border-radius:10px;", () => opsi.ke("gate-1.html"))
+        ? tombol("➔ " + (draf.progres_data.judul_eksperimen || "Misi Berjalan"), "width:100%;margin:5px 0;padding:12px;background:#334155;color:white;border:none;border-radius:10px;", () => opsi.ke(["gate-1.html", "gate-2.html", "gate-3.html"][Math.min(draf.gate_selesai, 2)]))
         : gaya(el(dok, "p", {}, "Tidak ada misi."), "color:#64748b;"));
     } catch { /* fungsi aksi belum di-deploy ulang */ }
   }

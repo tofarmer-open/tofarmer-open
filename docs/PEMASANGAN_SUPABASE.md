@@ -61,6 +61,8 @@ Jangan menempelkan kata sandi database, kunci secret, `SESI_KUNCI`, atau `PIN_PE
 insert into public.app_settings (key, value) values ('kebijakan_ilmu', '{"ambang_suara_ilmu_baku": 3}');
 ```
 
+**Mengisi ilmu:** dari Pusat Ilmu, **Buat Ilmu Baru** lalu gate 1 sampai 3. Tidak perlu AI; teks dirakit dari jawaban warga dan bisa disunting sebelum diajukan. Satu akun menyimpan satu draf.
+
 **Foto profil:** bucket Storage publik `avatar` dibuat otomatis oleh fungsi `vault` pada unggahan pertama.
 
 **Mencoba profil:** buka `/index-utama.html`, ganti foto lewat tanda ✏️, lalu **Lihat Profil** untuk mencoba ⚙️ (bio, ganti PIN), 🔔, dan ✉️ (kirim pesan antar dua akun).
