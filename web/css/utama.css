@@ -557,3 +557,5 @@ nav { align-items:center; flex-wrap:wrap; }
 .editor button { width:auto; margin:6px 8px 0 0; padding:6px 14px; font-size:11px; }
 #berkas-posting { position:absolute; width:1px; height:1px; opacity:0; }
 .komentar a { color:#2f6f4e; text-decoration:none; }
+#daftar-aksi .komentar [data-ubah-komentar] { width:auto; margin:0; padding:0 4px; background:none; font-size:11px; }
+#daftar-aksi .komentar form.baris button[type="button"] { background:#eef4ef; color:#6f7f76; }

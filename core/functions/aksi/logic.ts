@@ -30,7 +30,7 @@ async function jalankan(fn: () => Promise<Res>): Promise<Res> {
 }
 
 export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Promise<Res> {
-  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung", "ubah", "gambar_url"].includes(action as string)) return gagal("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung", "ubah", "gambar_url", "komentar_ubah"].includes(action as string)) return gagal("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -56,6 +56,13 @@ export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Pro
       const teks = typeof body.deskripsi_proses === "string" ? body.deskripsi_proses.trim() : "";
       if (teks.length < 1 || teks.length > 5000) return gagal("deskripsi_tidak_valid");
       return (await d.aksi.ubah(pid, body.id, teks)) ? ok() : gagal("tidak_ditemukan");
+    }
+
+    case "komentar_ubah": {
+      if (!bulatPositif(body.id)) return gagal("id_tidak_valid");
+      const isi = typeof body.isi === "string" ? body.isi.trim() : "";
+      if (isi.length < 1 || isi.length > 1000) return gagal("komentar_tidak_valid");
+      return (await d.aksi.komentarUbah(pid, body.id, isi)) ? ok() : gagal("tidak_ditemukan");
     }
 
     // Alamat unggah sekali pakai untuk foto postingan; berkas dikirim langsung dari browser ke Storage.

@@ -524,3 +524,8 @@ test("beranda utama: foto dan nama menuju profil, teks jahat tetap teks", async 
   assert.equal(w.querySelectorAll("a").length, 2);
   assert.match(dok.querySelector("iframe.video").src, /youtube-nocookie\.com\/embed\/abcdefghijk/);
 });
+
+test("klien: edit komentar tersedia", async () => {
+  const sumber = fs.readFileSync(new URL("../js/klien.js", import.meta.url), "utf8");
+  assert.match(sumber, /komentar_ubah/);
+});

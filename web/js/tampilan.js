@@ -68,13 +68,34 @@ export function kartuAksi(dok, aksi, opsi) {
 
   const wadahKomentar = el(dok, "div", { kelas: "komentar sembunyi" });
   const tombolKomentar = el(dok, "button", { type: "button", kelas: "sekunder", "data-komentar": "ya", "aria-expanded": "false" }, "Komentar");
+  // Komentar sendiri mendapat tombol edit; kepemilikan diperiksa lagi di server.
+  function barisKomentar(k, baris) {
+    if (sesi?.profile.id !== k.profile_id) return baris;
+    const ubah = el(dok, "button", { type: "button", "data-ubah-komentar": "ya", "aria-label": "Edit komentar" }, "✏️");
+    ubah.addEventListener("click", () => {
+      const isi = el(dok, "input", { type: "text", maxlength: "1000", "aria-label": "Edit komentar" });
+      isi.value = k.isi;
+      const batal = el(dok, "button", { type: "button" }, "Batal");
+      const form = el(dok, "form", { kelas: "baris" }, isi, el(dok, "button", { type: "submit" }, "Simpan"), batal);
+      batal.addEventListener("click", () => form.replaceWith(baris));
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!isi.value.trim()) return;
+        try { await klien.ubahKomentar(k.id, isi.value); await muatKomentar(); } catch (e) { await gagalDengan(e); }
+      });
+      baris.replaceWith(form);
+      isi.focus();
+    });
+    baris.append(" ", ubah);
+    return baris;
+  }
   async function muatKomentar() {
     wadahKomentar.replaceChildren(el(dok, "p", { kelas: "meta" }, "Memuat komentar..."));
     try {
       const daftar = await klien.bacaKomentar(aksi.id);
       wadahKomentar.replaceChildren();
       if (!daftar.length) wadahKomentar.append(el(dok, "p", { kelas: "meta" }, "Belum ada komentar."));
-      for (const k of daftar) wadahKomentar.append(el(dok, "p", {}, el(dok, "a", { href: "profile.html?u=" + encodeURIComponent(k.penulis.username) }, el(dok, "strong", {}, k.penulis.username)), ": ", k.isi, " ", el(dok, "span", { kelas: "meta" }, formatWaktu(k.dibuat, sekarang))));
+      for (const k of daftar) wadahKomentar.append(barisKomentar(k, el(dok, "p", {}, el(dok, "a", { href: "profile.html?u=" + encodeURIComponent(k.penulis.username) }, el(dok, "strong", {}, k.penulis.username)), ": ", k.isi, " ", el(dok, "span", { kelas: "meta" }, formatWaktu(k.dibuat, sekarang)))));
       if (sesi) {
         const isi = el(dok, "input", { type: "text", maxlength: "1000", "aria-label": "Tulis komentar", "data-isi-komentar": "ya" });
         const kirim = el(dok, "button", { type: "submit" }, "Kirim");

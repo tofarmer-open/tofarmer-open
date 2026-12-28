@@ -162,6 +162,7 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
       if (!jawab.ok) throw new Error("unggah gambar gagal");
       return r.publik;
     },
+    ubahKomentar: async (id, isi) => panggil("aksi", "komentar_ubah", bersesi({ id, isi })),
     drafBaca: async () => (await panggil("aksi", "draf_baca", bersesi({}))).draf,
     simpanDraf: async (data, gate) => panggil("aksi", "draf_simpan", bersesi({ data, gate })),
     hapusDraf: async () => panggil("aksi", "draf_hapus", bersesi({})),
