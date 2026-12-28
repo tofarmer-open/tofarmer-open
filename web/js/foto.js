@@ -12,3 +12,14 @@ export async function perkecil(berkas) {
   throw new Error("foto terlalu besar");
 }
 
+
+// Foto postingan: sisi terpanjang maksimal 1280 px agar hemat kuota dan penyimpanan.
+export async function perkecilGambar(berkas) {
+  const g = await createImageBitmap(berkas);
+  const skala = Math.min(1, 1280 / Math.max(g.width, g.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(g.width * skala);
+  c.height = Math.round(g.height * skala);
+  c.getContext("2d").drawImage(g, 0, 0, c.width, c.height);
+  return new Promise((ok, gagal) => c.toBlob((b) => (b ? ok(b) : gagal(new Error("foto tidak terbaca"))), "image/jpeg", 0.8));
+}

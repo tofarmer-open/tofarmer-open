@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; frame-src https://www.youtube-nocookie.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
   <title>Komunitas</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/utama.css">
@@ -32,7 +32,7 @@
 <div class="card"><h4>🌱 RADAR MENUJU 100K TOF</h4><p class="belum">Belum tersedia</p></div>
 </div>
     <div class="right">
-<div class="card"><label for="postBox" class="tersembunyi">Kotak posting</label><textarea id="postBox" placeholder="Ada Progres apa? ide, atau keajaiban hari ini di ToFarmer?"></textarea><div class="foto">📷 Foto <span class="belum">(belum tersedia)</span></div><button type="button" id="tombol-posting">KIRIM</button></div>
+<div class="card"><label for="postBox" class="tersembunyi">Kotak posting</label><textarea id="postBox" placeholder="Ada Progres apa? ide, atau keajaiban hari ini di ToFarmer?"></textarea><label class="foto" for="berkas-posting">📷 Foto</label><input type="file" id="berkas-posting" accept="image/*"><button type="button" id="tombol-posting">KIRIM</button></div>
 <div class="feed" id="feed">
 <div class="card srott"><h4>💠 SROTT · TOF TUBE</h4><p class="belum">Belum tersedia</p></div>
 <div id="pesan" aria-live="polite"></div>

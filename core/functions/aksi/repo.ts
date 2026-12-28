@@ -12,6 +12,8 @@ export interface AksiRepo {
   pesanDaftar(profileId: string, lewati: number): Promise<{ pesan: Pesan[]; belum: number }>;
   pesanKirim(profileId: string, username: string, isi: string): Promise<void>; // melempar Error("tidak_ditemukan")
   pesanDibaca(profileId: string): Promise<void>;
+  ubah(profileId: string, id: number, teks: string): Promise<boolean>;
+  komentarUbah(profileId: string, id: number, isi: string): Promise<boolean>;
   drafBaca(profileId: string): Promise<{ progres_data: Record<string, unknown>; gate_selesai: number } | null>;
   drafSimpan(profileId: string, data: Record<string, unknown>, gate: number): Promise<void>;
   drafHapus(profileId: string): Promise<void>;

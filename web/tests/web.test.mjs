@@ -511,3 +511,21 @@ test("ilmu: teks dirakit dari jawaban warga tanpa AI", async () => {
   const t = rakitIlmu({ judul_eksperimen: "Pupuk cair daun kelor", pilar_bidang: "ladang", micro_inputs: { metode: "pupuk kelor" }, gate_2_hipotesis: { taktik: "Rendam seminggu", baseline: "Saring ulang", target: "Daun hijau" } });
   for (const bagian of ["Pupuk cair daun kelor", "pupuk kelor", "Rendam seminggu", "Saring ulang", "Daun hijau"]) assert.ok(t.includes(bagian));
 });
+
+test("beranda utama: foto dan nama menuju profil, teks jahat tetap teks", async () => {
+  const dok = halaman("index-utama.html").window.document;
+  const { hiasTeks } = await import("../js/isi-postingan.js");
+  const w = dok.createElement("div");
+  w.textContent = "<img src=x> halo @budi javascript:alert(1) https://youtu.be/abcdefghijk";
+  dok.body.append(w);
+  hiasTeks(dok, w);
+  assert.equal(w.querySelectorAll("img").length, 0);
+  assert.equal(w.querySelector(".sebut").getAttribute("href"), "profile.html?u=budi");
+  assert.equal(w.querySelectorAll("a").length, 2);
+  assert.match(dok.querySelector("iframe.video").src, /youtube-nocookie\.com\/embed\/abcdefghijk/);
+});
+
+test("klien: edit komentar tersedia", async () => {
+  const sumber = fs.readFileSync(new URL("../js/klien.js", import.meta.url), "utf8");
+  assert.match(sumber, /komentar_ubah/);
+});

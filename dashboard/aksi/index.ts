@@ -66,7 +66,7 @@ async function jalankan(fn) {
   }
 }
 async function handleAksi(action, body, d) {
-  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung"].includes(action)) return gagal2("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung", "ubah", "gambar_url", "komentar_ubah"].includes(action)) return gagal2("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -84,6 +84,24 @@ async function handleAksi(action, body, d) {
       if (typeof privat !== "boolean") return gagal2("privat_tidak_valid");
       const aksi = await d.aksi.kirim(pid, pilar, judul, deskripsi, media, privat);
       return ok({ aksi });
+    }
+    case "ubah": {
+      if (!bulatPositif(body.id)) return gagal2("id_tidak_valid");
+      const teks = typeof body.deskripsi_proses === "string" ? body.deskripsi_proses.trim() : "";
+      if (teks.length < 1 || teks.length > 5e3) return gagal2("deskripsi_tidak_valid");
+      return await d.aksi.ubah(pid, body.id, teks) ? ok() : gagal2("tidak_ditemukan");
+    }
+    case "komentar_ubah": {
+      if (!bulatPositif(body.id)) return gagal2("id_tidak_valid");
+      const isi = typeof body.isi === "string" ? body.isi.trim() : "";
+      if (isi.length < 1 || isi.length > 1e3) return gagal2("komentar_tidak_valid");
+      return await d.aksi.komentarUbah(pid, body.id, isi) ? ok() : gagal2("tidak_ditemukan");
+    }
+    // Alamat unggah sekali pakai untuk foto postingan; berkas dikirim langsung dari browser ke Storage.
+    case "gambar_url": {
+      const buat = d.urlGambar;
+      if (!buat) return gagal2("aksi_tidak_dikenal");
+      return ok({ ...await buat(pid) });
     }
     case "hapus": {
       if (!bulatPositif(body.id)) return gagal2("id_tidak_valid");
@@ -182,6 +200,14 @@ function aksiSupabase(db) {
     },
     async pesanDibaca(profileId) {
       periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
+    },
+    async ubah(profileId, id, teks) {
+      const baris = periksa(await db.from("contributions").update({ deskripsi_proses: teks }).eq("id", id).eq("profile_id", profileId).select("id"), "ubah");
+      return (baris?.length ?? 0) > 0;
+    },
+    async komentarUbah(profileId, id, isi) {
+      const baris = periksa(await db.from("comments").update({ isi }).eq("id", id).eq("profile_id", profileId).select("id"), "komentar_ubah");
+      return (baris?.length ?? 0) > 0;
     },
     async drafBaca(profileId) {
       return periksa(await db.from("ilmu_draf").select("progres_data,gate_selesai").eq("profile_id", profileId).maybeSingle(), "draf_baca");
@@ -377,7 +403,19 @@ Deno.serve(async (req) => {
     if ("galat" in b) return b.galat;
     const { action, ...badan } = b.badan;
     const db = createClient(url, kunciServer, { auth: { persistSession: false, autoRefreshToken: false } });
-    const res = await handleAksi(action, badan, { repo: repoSupabase(db), aksi: aksiSupabase(db), sesiKunci, now: () => Date.now() });
+    const urlGambar = async (id) => {
+      const nama = `${id}/${crypto.randomUUID()}.jpg`;
+      const minta = () => db.storage.from("post").createSignedUploadUrl(nama);
+      let { data, error } = await minta();
+      if (error) {
+        await db.storage.createBucket("post", { public: true, fileSizeLimit: 1024 * 1024, allowedMimeTypes: ["image/jpeg"] });
+        ({ data, error } = await minta());
+      }
+      if (error || !data) throw new Error("alamat unggah gagal");
+      return { url: data.signedUrl, publik: db.storage.from("post").getPublicUrl(nama).data.publicUrl };
+    };
+    const deps = { repo: repoSupabase(db), aksi: aksiSupabase(db), sesiKunci, now: () => Date.now(), urlGambar };
+    const res = await handleAksi(action, badan, deps);
     return jawab(req, asal, statusDari(res), res);
   } catch (e) {
     console.error("aksi:", e instanceof Error ? e.message : "galat tak dikenal");
