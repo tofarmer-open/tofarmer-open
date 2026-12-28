@@ -26,11 +26,9 @@ export const kalimatBaku = (pilar, data) => {
 export function rakitIlmu(d) {
   const h = d.gate_2_hipotesis || {};
   const bersih = (t) => String(t || "").trim();
-  const isian = (ISIAN[d.pilar_bidang] || []).filter((f) => bersih(d.micro_inputs?.[f.id]));
+  const isian = (ISIAN[d.pilar_bidang] || []).slice(1).filter((f) => bersih(d.micro_inputs?.[f.id]));
   return [
     bersih(d.judul_eksperimen),
-    // Kalimat ringkas hanya dipakai bila semua isian terisi, tanpa tanda kurung.
-    isian.length && isian.length === (ISIAN[d.pilar_bidang] || []).length ? kalimatBaku(d.pilar_bidang, d.micro_inputs).replace(/[[\]]/g, "") : "",
     isian.length ? "Gambaran:\n" + isian.map((f) => "- " + f.label.replace(/\?$/, "") + ": " + bersih(d.micro_inputs[f.id])).join("\n") : "",
     "Langkah-langkah:\n" + bersih(h.taktik),
     "Kalau ada masalah:\n" + bersih(h.baseline),

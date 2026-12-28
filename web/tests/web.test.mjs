@@ -508,6 +508,6 @@ test("profil: kerangka, tanpa gaya inline, ruang karya tersembunyi sebelum masuk
 
 test("ilmu: teks dirakit dari jawaban warga tanpa AI", async () => {
   const { rakitIlmu } = await import("../js/ilmu-pola.js");
-  const t = rakitIlmu({ judul_eksperimen: "Pupuk cair daun kelor", pilar_bidang: "ladang", micro_inputs: { objek: "pupuk kelor" }, gate_2_hipotesis: { taktik: "Rendam seminggu", baseline: "Saring ulang", target: "Daun hijau" } });
+  const t = rakitIlmu({ judul_eksperimen: "Pupuk cair daun kelor", pilar_bidang: "ladang", micro_inputs: { metode: "pupuk kelor" }, gate_2_hipotesis: { taktik: "Rendam seminggu", baseline: "Saring ulang", target: "Daun hijau" } });
   for (const bagian of ["Pupuk cair daun kelor", "pupuk kelor", "Rendam seminggu", "Saring ulang", "Daun hijau"]) assert.ok(t.includes(bagian));
 });

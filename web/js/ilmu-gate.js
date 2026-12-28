@@ -35,11 +35,12 @@ export async function mulai(dok, klien, opsi) {
       const siap = !!d.pilar_bidang && panjang >= 20;
       $("garis-progres").style.width = Math.min((panjang / 20) * 100, 100) + "%";
       $("garis-progres").style.background = panjang >= 20 ? "#22c55e" : "#ef4444";
+      $("pesan-sensor").textContent = panjang < 20 ? `Kurang ${20 - panjang} huruf lagi...` : d.pilar_bidang ? "Judul sudah cukup ✓" : "Pilih dulu salah satu bidang di atas.";
       lanjut.classList.toggle("active", siap);
       lanjut.textContent = siap ? "🔓 KUNCI FONDASI & MAJU KE GATE 2" : "🔒 GERBANG TERKUNCI";
     };
     const isiMikro = () => {
-      $("micro-inputs-container").replaceChildren(...(ISIAN[d.pilar_bidang] || []).map((f) => {
+      $("micro-inputs-container").replaceChildren(...(ISIAN[d.pilar_bidang] || []).slice(1).map((f) => { // isian pertama ("Judul?") diisi dari judul di atas
         const bungkus = dok.createElement("div");
         bungkus.className = "mb-4";
         const label = dok.createElement("label");
@@ -71,6 +72,7 @@ export async function mulai(dok, klien, opsi) {
     lanjut.addEventListener("click", () => {
       if (!lanjut.classList.contains("active")) return;
       d.judul_eksperimen = judul.value.trim();
+      d.micro_inputs[ISIAN[d.pilar_bidang][0].id] = d.judul_eksperimen;
       d.kalimat_baku_compiled = kalimatBaku(d.pilar_bidang, d.micro_inputs);
       simpan(1, "gate-2.html");
     });
@@ -82,7 +84,7 @@ export async function mulai(dok, klien, opsi) {
     if (!d.judul_eksperimen) return opsi.ke("gate-1.html");
     const kolom = ["taktik", "baseline", "target"];
     const h = (d.gate_2_hipotesis ||= {});
-    for (const [judulBaris, isi] of [["Judul", d.judul_eksperimen], ["Pilar", d.pilar_bidang], ["Kalimat", d.kalimat_baku_compiled]]) {
+    for (const [judulBaris, isi] of [["Judul", d.judul_eksperimen], ["Bidang", { ladang: "Ilmu Ladang", alat: "Bikin Alat", jualan: "Ilmu Jualan", konten: "Ngonten & Sosial", keuangan: "Keuangan", digital: "Ilmu Digital", caracara: "Cara-cara", refleksi: "Refleksi" }[d.pilar_bidang]], ...ISIAN[d.pilar_bidang].slice(1).map((f) => [f.label.replace(/\?$/, ""), d.micro_inputs?.[f.id]])]) {
       const p = dok.createElement("p");
       p.textContent = judulBaris + ": " + (isi || "-");
       $("isi-ringkasan").append(p);
@@ -98,9 +100,9 @@ export async function mulai(dok, klien, opsi) {
       $(k).maxLength = k === "taktik" ? 2500 : 800;
       $(k).value = h[k] || "";
       $(k).addEventListener("input", () => { h[k] = $(k).value; periksa(); });
-      if ($("ai-" + k)) $("ai-" + k).textContent = "Asisten AI belum tersedia.";
+      if ($("ai-" + k)) $("ai-" + k).style.display = "none"; // tanpa AI, kotak dan tombol Mbah Eko disembunyikan
     });
-    dok.querySelectorAll("#gate-2-form button").forEach((b) => { b.disabled = true; });
+    dok.querySelectorAll("#gate-2-form button").forEach((b) => { b.style.display = "none"; });
     $("btn-kembali").addEventListener("click", () => opsi.ke("gate-1.html"));
     lanjut.addEventListener("click", () => simpan(2, "gate-3.html"));
     periksa();
