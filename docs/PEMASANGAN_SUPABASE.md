@@ -56,6 +56,11 @@ Jangan menempelkan kata sandi database, kunci secret, `SESI_KUNCI`, atau `PIN_PE
 
 **Isian `web/config.js`** selain alamat dan kunci publik (lihat `web/config.example.js`): `whatsappAdmin`, `persenPaket`, `fase`, `walletDikecualikan`. Bila kosong, bagian terkait di beranda disembunyikan.
 
+**Sumbang Ilmu:** isi ambang dukungan agar ilmu bisa naik menjadi Ilmu Baku (angka ditentukan komunitas), di SQL Editor:
+```sql
+insert into public.app_settings (key, value) values ('kebijakan_ilmu', '{"ambang_suara_ilmu_baku": 3}');
+```
+
 **Foto profil:** bucket Storage publik `avatar` dibuat otomatis oleh fungsi `vault` pada unggahan pertama.
 
 **Mencoba profil:** buka `/index-utama.html`, ganti foto lewat tanda ✏️, lalu **Lihat Profil** untuk mencoba ⚙️ (bio, ganti PIN), 🔔, dan ✉️ (kirim pesan antar dua akun).

@@ -66,7 +66,7 @@ async function jalankan(fn) {
   }
 }
 async function handleAksi(action, body, d) {
-  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca"].includes(action)) return gagal2("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung"].includes(action)) return gagal2("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -108,6 +108,35 @@ async function handleAksi(action, body, d) {
     case "pesan_dibaca": {
       await d.aksi.pesanDibaca(pid);
       return ok();
+    }
+    // Sumbang Ilmu: draf pribadi, pengajuan, dan dukungan. Penghitungan suara dilakukan database.
+    case "draf_baca": {
+      return ok({ draf: await d.aksi.drafBaca(pid) });
+    }
+    case "draf_simpan": {
+      const data = body.data, gate = body.gate;
+      if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 12e3) return gagal2("deskripsi_tidak_valid");
+      if (typeof gate !== "number" || !Number.isInteger(gate) || gate < 0 || gate > 6) return gagal2("id_tidak_valid");
+      await d.aksi.drafSimpan(pid, data, gate);
+      return ok();
+    }
+    case "draf_hapus": {
+      await d.aksi.drafHapus(pid);
+      return ok();
+    }
+    case "ilmu_ajukan": {
+      const judul = typeof body.judul === "string" ? body.judul.trim() : "";
+      const proses = typeof body.proses === "string" ? body.proses.trim() : "";
+      const pilar = body.pilar_aksi === void 0 ? null : body.pilar_aksi;
+      if (judul.length < 1 || judul.length > 140) return gagal2("judul_tidak_valid");
+      if (proses.length < 1 || proses.length > 5e3) return gagal2("deskripsi_tidak_valid");
+      if (pilar !== null && (typeof pilar !== "number" || !Number.isInteger(pilar) || pilar < 1 || pilar > 5)) return gagal2("pilar_tidak_valid");
+      await d.aksi.ilmuAjukan(pid, judul, proses, pilar);
+      return ok();
+    }
+    case "ilmu_dukung": {
+      if (typeof body.ilmu_id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.ilmu_id)) return gagal2("id_tidak_valid");
+      return ok({ hasil: await d.aksi.ilmuDukung(body.ilmu_id, pid) });
     }
     case "komentar": {
       if (!bulatPositif(body.contribution_id)) return gagal2("id_tidak_valid");
@@ -153,6 +182,21 @@ function aksiSupabase(db) {
     },
     async pesanDibaca(profileId) {
       periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
+    },
+    async drafBaca(profileId) {
+      return periksa(await db.from("ilmu_draf").select("progres_data,gate_selesai").eq("profile_id", profileId).maybeSingle(), "draf_baca");
+    },
+    async drafSimpan(profileId, data, gate) {
+      periksa(await db.from("ilmu_draf").upsert({ profile_id: profileId, progres_data: data, gate_selesai: gate, diubah: (/* @__PURE__ */ new Date()).toISOString() }), "draf_simpan");
+    },
+    async drafHapus(profileId) {
+      periksa(await db.from("ilmu_draf").delete().eq("profile_id", profileId), "draf_hapus");
+    },
+    async ilmuAjukan(profileId, judul, proses, pilar) {
+      periksa(await db.from("ilmu").insert({ pembuat_id: profileId, judul, proses, pilar_aksi: pilar }), "ilmu_ajukan");
+    },
+    async ilmuDukung(ilmuId, profileId) {
+      return periksa(await db.rpc("ilmu_dukung", { p_ilmu_id: ilmuId, p_profile_id: profileId }), "ilmu_dukung");
     },
     async komentar(profileId, contributionId, isi) {
       return periksa(await db.rpc("komentar_tambah", { p_profile_id: profileId, p_contribution_id: contributionId, p_isi: isi }), "komentar");

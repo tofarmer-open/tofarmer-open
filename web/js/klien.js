@@ -155,6 +155,9 @@ export function buatKlien({ config, fetch: f = globalThis.fetch && globalThis.fe
     pesanDaftar: async (lewati = 0) => panggil("aksi", "pesan_daftar", bersesi({ lewati })),
     pesanKirim: async (username, isi) => panggil("aksi", "pesan_kirim", bersesi({ username, isi })),
     pesanDibaca: async () => panggil("aksi", "pesan_dibaca", bersesi({})),
+    drafBaca: async () => (await panggil("aksi", "draf_baca", bersesi({}))).draf,
+    dukungIlmu: async (id) => panggil("aksi", "ilmu_dukung", bersesi({ ilmu_id: id })),
+    bacaIlmu: async () => baca("ilmu?select=id,pembuat_id,judul,proses,tahap,ilmu_dukungan(profile_id)&tahap=neq.arsip&digugurkan_pada=is.null&order=dibuat.desc&limit=100"),
     // Semua metode async: galat (termasuk belum masuk) selalu berupa promise yang ditolak.
     kirimAksi: async (b) => panggil("aksi", "kirim", bersesi({ pilar_aksi: b.pilar_aksi, judul_aksi: b.judul_aksi, deskripsi_proses: b.deskripsi_proses, media_url: b.media_url || null })),
     hapusAksi: async (id) => panggil("aksi", "hapus", bersesi({ id })),

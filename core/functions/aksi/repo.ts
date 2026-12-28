@@ -12,6 +12,11 @@ export interface AksiRepo {
   pesanDaftar(profileId: string, lewati: number): Promise<{ pesan: Pesan[]; belum: number }>;
   pesanKirim(profileId: string, username: string, isi: string): Promise<void>; // melempar Error("tidak_ditemukan")
   pesanDibaca(profileId: string): Promise<void>;
+  drafBaca(profileId: string): Promise<{ progres_data: Record<string, unknown>; gate_selesai: number } | null>;
+  drafSimpan(profileId: string, data: Record<string, unknown>, gate: number): Promise<void>;
+  drafHapus(profileId: string): Promise<void>;
+  ilmuAjukan(profileId: string, judul: string, proses: string, pilar: number | null): Promise<void>;
+  ilmuDukung(ilmuId: string, profileId: string): Promise<string>;
 }
 
 export type Pesan = { id: string; pengirim_id: string; penerima_id: string; isi_pesan: string; sudah_dibaca: boolean; dibuat: string };
