@@ -30,7 +30,7 @@ async function jalankan(fn: () => Promise<Res>): Promise<Res> {
 }
 
 export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Promise<Res> {
-  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca"].includes(action as string)) return gagal("aksi_tidak_dikenal");
+  if (!["kirim", "hapus", "komentar", "reaksi", "pesan_daftar", "pesan_kirim", "pesan_dibaca", "draf_baca", "draf_simpan", "draf_hapus", "ilmu_ajukan", "ilmu_dukung"].includes(action as string)) return gagal("aksi_tidak_dikenal");
   const a = await autentikasi(body, d);
   if ("gagal" in a) return a.gagal;
   const pid = a.profil.id;
@@ -74,6 +74,40 @@ export async function handleAksi(action: unknown, body: Badan, d: DepsAksi): Pro
     case "pesan_dibaca": {
       await d.aksi.pesanDibaca(pid);
       return ok();
+    }
+
+    // Sumbang Ilmu: draf pribadi, pengajuan, dan dukungan. Penghitungan suara dilakukan database.
+    case "draf_baca": {
+      return ok({ draf: await d.aksi.drafBaca(pid) });
+    }
+
+    case "draf_simpan": {
+      const data = body.data, gate = body.gate;
+      if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 12000) return gagal("deskripsi_tidak_valid");
+      if (typeof gate !== "number" || !Number.isInteger(gate) || gate < 0 || gate > 6) return gagal("id_tidak_valid");
+      await d.aksi.drafSimpan(pid, data as Record<string, unknown>, gate);
+      return ok();
+    }
+
+    case "draf_hapus": {
+      await d.aksi.drafHapus(pid);
+      return ok();
+    }
+
+    case "ilmu_ajukan": {
+      const judul = typeof body.judul === "string" ? body.judul.trim() : "";
+      const proses = typeof body.proses === "string" ? body.proses.trim() : "";
+      const pilar = body.pilar_aksi === undefined ? null : body.pilar_aksi;
+      if (judul.length < 1 || judul.length > 140) return gagal("judul_tidak_valid");
+      if (proses.length < 1 || proses.length > 5000) return gagal("deskripsi_tidak_valid");
+      if (pilar !== null && (typeof pilar !== "number" || !Number.isInteger(pilar) || pilar < 1 || pilar > 5)) return gagal("pilar_tidak_valid");
+      await d.aksi.ilmuAjukan(pid, judul, proses, pilar as number | null);
+      return ok();
+    }
+
+    case "ilmu_dukung": {
+      if (typeof body.ilmu_id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.ilmu_id)) return gagal("id_tidak_valid");
+      return ok({ hasil: await d.aksi.ilmuDukung(body.ilmu_id, pid) });
     }
 
     case "komentar": {

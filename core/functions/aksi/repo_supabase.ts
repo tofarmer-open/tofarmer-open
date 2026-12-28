@@ -35,6 +35,21 @@ export function aksiSupabase(db: SupabaseClient): AksiRepo {
     async pesanDibaca(profileId) {
       periksa(await db.from("pesan_warga").update({ sudah_dibaca: true }).eq("penerima_id", profileId).eq("sudah_dibaca", false), "pesan_dibaca");
     },
+    async drafBaca(profileId) {
+      return periksa(await db.from("ilmu_draf").select("progres_data,gate_selesai").eq("profile_id", profileId).maybeSingle(), "draf_baca");
+    },
+    async drafSimpan(profileId, data, gate) {
+      periksa(await db.from("ilmu_draf").upsert({ profile_id: profileId, progres_data: data, gate_selesai: gate, diubah: new Date().toISOString() }), "draf_simpan");
+    },
+    async drafHapus(profileId) {
+      periksa(await db.from("ilmu_draf").delete().eq("profile_id", profileId), "draf_hapus");
+    },
+    async ilmuAjukan(profileId, judul, proses, pilar) {
+      periksa(await db.from("ilmu").insert({ pembuat_id: profileId, judul, proses, pilar_aksi: pilar }), "ilmu_ajukan");
+    },
+    async ilmuDukung(ilmuId, profileId) {
+      return periksa(await db.rpc("ilmu_dukung", { p_ilmu_id: ilmuId, p_profile_id: profileId }), "ilmu_dukung") as string;
+    },
     async komentar(profileId, contributionId, isi) {
       return periksa(await db.rpc("komentar_tambah", { p_profile_id: profileId, p_contribution_id: contributionId, p_isi: isi }), "komentar");
     },
