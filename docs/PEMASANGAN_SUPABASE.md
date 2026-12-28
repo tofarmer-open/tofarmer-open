@@ -63,6 +63,8 @@ insert into public.app_settings (key, value) values ('kebijakan_ilmu', '{"ambang
 
 **Mengisi ilmu:** dari Pusat Ilmu, **Buat Ilmu Baru** lalu gate 1 sampai 3. Tidak perlu AI; teks dirakit dari jawaban warga dan bisa disunting sebelum diajukan. Satu akun menyimpan satu draf.
 
+**Halaman Tentang:** `web/html/tentang.html` berisi tulisan ToFarmer sebagai contoh. Ganti isi di dalam `<div class="post-body">` dengan cerita dan aturan komunitasmu.
+
 **Foto profil:** bucket Storage publik `avatar` dibuat otomatis oleh fungsi `vault` pada unggahan pertama.
 
 **Mencoba profil:** buka `/index-utama.html`, ganti foto lewat tanda ✏️, lalu **Lihat Profil** untuk mencoba ⚙️ (bio, ganti PIN), 🔔, dan ✉️ (kirim pesan antar dua akun).
